@@ -1,0 +1,63 @@
+// Sozlamalar: .env dan o'qiladi. Sirlar faqat .env da (git'ga tushmaydi).
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+export const ILDIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+/** .env faylini o'qib process.env ga qo'yadi (mavjud qiymatlar ustidan yozilmaydi). */
+export function envYukla(fayl = path.join(ILDIZ, '.env')) {
+  if (!fs.existsSync(fayl)) return false;
+  for (const qator of fs.readFileSync(fayl, 'utf8').split(/\r?\n/)) {
+    const m = qator.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (!m) continue;
+    let qiymat = m[2];
+    if (/^(['"]).*\1$/.test(qiymat)) qiymat = qiymat.slice(1, -1);
+    if (process.env[m[1]] === undefined) process.env[m[1]] = qiymat;
+  }
+  return true;
+}
+
+/** Tizimda gallery-dl ni ishga tushiradigan Python yo'lini topadi. */
+export function pythonTop(env = process.env) {
+  if (env.PYTHON) return env.PYTHON;
+  const lad = env.LOCALAPPDATA;
+  if (lad) {
+    const papka = path.join(lad, 'Python');
+    if (fs.existsSync(papka)) {
+      const yadro = fs.readdirSync(papka).filter((n) => n.startsWith('pythoncore-')).sort().reverse();
+      for (const n of yadro) {
+        const exe = path.join(papka, n, 'python.exe');
+        if (fs.existsSync(exe)) return exe;
+      }
+    }
+  }
+  return process.platform === 'win32' ? 'python' : 'python3';
+}
+
+/** Claude CLI yo'lini topadi. */
+export function claudeTop(env = process.env) {
+  if (env.CLAUDE_BIN) return env.CLAUDE_BIN;
+  const lokal = path.join(os.homedir(), '.local', 'bin', process.platform === 'win32' ? 'claude.exe' : 'claude');
+  return fs.existsSync(lokal) ? lokal : 'claude';
+}
+
+export function sozlamaOl(env = process.env) {
+  const token = env.EDITH_TOKEN || env.BOT_TOKEN;
+  if (!token) throw new Error('EDITH_TOKEN .env faylida yo\'q');
+  const dataDir = path.resolve(ILDIZ, env.DATA_DIR || 'data');
+  const cookies = env.INSTAGRAM_COOKIES ? path.resolve(ILDIZ, env.INSTAGRAM_COOKIES) : null;
+  return {
+    token,
+    egasiId: env.EGASI_ID ? Number(env.EGASI_ID) : null,
+    kanalId: env.KANAL_ID || null,
+    dataDir,
+    cookies,
+    python: pythonTop(env),
+    claude: claudeTop(env),
+    claudeModel: env.CLAUDE_MODEL || null,
+    claudeVaqt: Number(env.CLAUDE_VAQT_SONIYA || 600) * 1000,
+    yuklashVaqt: Number(env.YUKLASH_VAQT_SONIYA || 300) * 1000,
+  };
+}

@@ -1,0 +1,23 @@
+{
+  "name": "edith",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Edith — Instagram kontentini yuklab, tahlil qilib, Telegram kanalga joylaydigan va savollarga javob beradigan shaxsiy tadqiqotchi bot",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "prepare": "git config core.hooksPath .githooks",
+    "tekshir:sintaksis": "node scripts/sintaksis.mjs",
+    "test": "node --test \"test/*.test.js\"",
+    "verify:tez": "node scripts/sintaksis.mjs && node --test \"test/*.test.js\" && node scripts/harness.mjs --hammasi",
+    "verify": "node scripts/sintaksis.mjs && node --test --experimental-test-coverage \"test/*.test.js\" && node scripts/harness.mjs --hammasi"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "dependencies": {
+    "grammy": "^1.48.0"
+  }
+}

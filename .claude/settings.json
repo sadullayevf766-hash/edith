@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 15,
+            "command": "f=\"${CLAUDE_PROJECT_DIR:-.}/scripts/himoya.mjs\"; if [ ! -f \"$f\" ]; then echo \"HIMOYA: $f topilmadi - to'xtatildi\" >&2; exit 2; fi; node \"$f\"; k=$?; if [ \"$k\" != 0 ] && [ \"$k\" != 2 ]; then echo \"HIMOYA ishlamadi (kod $k)\" >&2; k=2; fi; exit $k"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/scripts/himoya.mjs\" --sessiya"
+          }
+        ]
+      }
+    ]
+  }
+}

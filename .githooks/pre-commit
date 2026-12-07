@@ -1,0 +1,9 @@
+#!/bin/sh
+# Harness pre-commit: sir va holat -> (tez rejim / faqat hujjat bo'lsa chiqish) -> verify:tez
+natija=$(node scripts/harness.mjs --staged 2>&1)
+echo "$natija"
+echo "$natija" | grep -q "^harness v[0-9]* (staged): to'g'ri$" || { echo "pre-commit: harness --staged qizil yoki natija qatori yo'q" >&2; exit 1; }
+if [ "$HARNESS_TEZ" = "1" ]; then echo "pre-commit: tez rejim (HARNESS_TEZ=1) - verify:tez o'tkazildi"; exit 0; fi
+if node scripts/harness.mjs --faqat-hujjat >/dev/null 2>&1; then echo "pre-commit: faqat hujjat - verify:tez o'tkazildi"; exit 0; fi
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR
+pnpm run verify:tez || { echo "pre-commit: verify:tez qizil - commit to'xtatildi" >&2; exit 1; }

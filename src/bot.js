@@ -1,0 +1,370 @@
+// Edith Telegram boti: Instagram havolasi → yuklash → tahlil → ko'rib chiqish → kanal.
+// Boshqa har qanday xabar → Claude bilan erkin suhbat va tadqiqot (internet qidiruvi bilan).
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { Bot, InlineKeyboard, InputFile, InputMediaBuilder } from 'grammy';
+import { havolalarniTop } from './havola.js';
+import { yukla as yuklaAsl } from './yuklash.js';
+import { kadrlarAjrat as kadrlarAsl } from './kadr.js';
+import { tahlilQil as tahlilAsl, tahlilniTozala } from './tahlil.js';
+import { sora as soraAsl } from './claude.js';
+import { postMatni, izohniBol, matnniBol, guruhla, html } from './post.js';
+import { Navbat } from './navbat.js';
+
+export const YUKLASH_CHEGARASI = 50 * 1024 * 1024; // Bot API orqali yuborish chegarasi
+const QORALAMA_YOSHI = 3 * 24 * 3600 * 1000;
+
+export const SUHBAT_TIZIMI =
+  'Sen Edith — egangning shaxsiy tadqiqotchi yordamchisisan. Erkin fikrlaysan: savolni chuqur tushun, ' +
+  'kerak bo\'lsa WebSearch va WebFetch bilan internetdan izla, manbalarni solishtir, faktni taxmindan ajrat ' +
+  'va manba havolalarini ko\'rsat. Bilmasang — bilmayman de. Javob Telegram uchun: qisqa xatboshilar, ' +
+  'Markdown jadvallar va sarlavhalarsiz. Til — o\'zbek (lotin), egang boshqa tilda yozsa o\'sha tilda.';
+
+const yordamMatni = () =>
+  [
+    '<b>Edith</b> — shaxsiy tadqiqotchingiz.',
+    '',
+    '📥 <b>Instagram havolasini yuboring</b> (post, karusel, reels, story) — yuklab olaman, tahlil qilaman, ' +
+      'ko\'rib chiqishingiz uchun ko\'rsataman, «✅» bossangiz kanalga joylayman.',
+    '💬 <b>Istalgan savol yozing</b> — internetdan izlab, tahlil qilib javob beraman.',
+    '🖼 <b>Rasm yoki fayl yuboring</b> (izoh bilan) — ichini tahlil qilaman.',
+    '',
+    '/yangi — yangi suhbat (eski kontekst unutiladi)',
+    '/kanal — kanal holati',
+    '/holat — navbat va sozlamalar',
+  ].join('\n');
+
+/** Bitta media elementining Telegram'dagi file_id sini qaytaradi. */
+export function fileIdOl(xabar) {
+  if (xabar.photo?.length) return xabar.photo[xabar.photo.length - 1].file_id;
+  if (xabar.video) return xabar.video.file_id;
+  if (xabar.animation) return xabar.animation.file_id;
+  if (xabar.document) return xabar.document.file_id;
+  return null;
+}
+
+/** Kanal xabariga havola (ommaviy kanalda — t.me/<nom>/<id>, yopiqda — t.me/c/<id>/<id>). */
+export function xabarHavolasi(chat, xabarId) {
+  if (chat?.username) return `https://t.me/${chat.username}/${xabarId}`;
+  const id = String(chat?.id ?? '');
+  if (id.startsWith('-100')) return `https://t.me/c/${id.slice(4)}/${xabarId}`;
+  return null;
+}
+
+/**
+ * Media fayllarni (va kerak bo'lsa alohida matnni) chatga yuboradi.
+ * @returns {Promise<{fileIdlar: string[], birinchi: any}>}
+ */
+export async function mediaYubor(api, chatId, fayllar, matn) {
+  const { izoh, alohida } = izohniBol(matn);
+  const manba = (f) => f.fileId || new InputFile(f.yol);
+  const fileIdlar = [];
+  let birinchi = null;
+  if (fayllar.length === 1) {
+    const f = fayllar[0];
+    const o = { caption: izoh || undefined, parse_mode: 'HTML' };
+    const x = f.tur === 'video' ? await api.sendVideo(chatId, manba(f), { ...o, supports_streaming: true }) : await api.sendPhoto(chatId, manba(f), o);
+    fileIdlar.push(fileIdOl(x));
+    birinchi = x;
+  } else if (fayllar.length > 1) {
+    for (const [gi, guruh] of guruhla(fayllar).entries()) {
+      const media = guruh.map((f, i) => {
+        const o = gi === 0 && i === 0 && izoh ? { caption: izoh, parse_mode: 'HTML' } : {};
+        return f.tur === 'video' ? InputMediaBuilder.video(manba(f), { ...o, supports_streaming: true }) : InputMediaBuilder.photo(manba(f), o);
+      });
+      const xlar = await api.sendMediaGroup(chatId, media);
+      for (const x of xlar) fileIdlar.push(fileIdOl(x));
+      if (!birinchi) birinchi = xlar[0];
+    }
+  }
+  if (alohida || !fayllar.length) {
+    const x = await api.sendMessage(chatId, alohida || matn, { parse_mode: 'HTML', link_preview_options: { is_disabled: true } });
+    if (!birinchi) birinchi = x;
+  }
+  return { fileIdlar, birinchi };
+}
+
+function papkaniOchir(papka) {
+  try {
+    fs.rmSync(papka, { recursive: true, force: true });
+  } catch (e) {
+    console.error(`[tozalash] ${papka}: ${e.message}`);
+  }
+}
+
+/**
+ * @param {ReturnType<import('./sozlama.js').sozlamaOl>} s
+ * @param {import('./ombor.js').Ombor} ombor
+ * @param {{yukla?, kadrlarAjrat?, tahlilQil?, sora?}} [vositalar] — sinov uchun almashtirish
+ */
+export function botYarat(s, ombor, vositalar = {}) {
+  const yukla = vositalar.yukla || yuklaAsl;
+  const kadrlarAjrat = vositalar.kadrlarAjrat || kadrlarAsl;
+  const tahlilQil = vositalar.tahlilQil || tahlilAsl;
+  const sora = vositalar.sora || soraAsl;
+
+  const bot = new Bot(s.token);
+  const postNavbat = new Navbat();
+  const suhbatNavbat = new Navbat();
+  const ishDir = path.join(s.dataDir, 'ish');
+  const suhbatDir = path.join(s.dataDir, 'suhbat');
+  fs.mkdirSync(path.join(suhbatDir, 'fayllar'), { recursive: true });
+  let tahrirKutilmoqda = null; // qoralama id
+
+  const kanal = () => ombor.kanalId || s.kanalId;
+
+  // ---- Faqat egasi ----
+  bot.use(async (ctx, keyingi) => {
+    // Kanalga qo'shilganda egasi qo'shgan bo'lsa — kanalni o'zi eslab qoladi
+    if (ctx.myChatMember) {
+      const m = ctx.myChatMember;
+      if (s.egasiId && m.from.id === s.egasiId && m.chat.type === 'channel' && m.new_chat_member.status === 'administrator') {
+        ombor.kanalId = m.chat.id;
+        await ctx.api.sendMessage(s.egasiId, `✅ Kanal ulandi: <b>${html(m.chat.title)}</b>`, { parse_mode: 'HTML' });
+      }
+      return;
+    }
+    const kim = ctx.from?.id;
+    if (!kim || ctx.chat?.type !== 'private') return;
+    if (!s.egasiId) {
+      if (ctx.message?.text?.startsWith('/start')) {
+        await ctx.reply(
+          `Sizning Telegram ID: <code>${kim}</code>\n\n.env fayliga <code>EGASI_ID=${kim}</code> qatorini qo'shib, botni qayta ishga tushiring. Shundan keyin bot faqat sizga xizmat qiladi.`,
+          { parse_mode: 'HTML' },
+        );
+      }
+      return;
+    }
+    if (kim !== s.egasiId) return; // begonalarga javob yo'q
+    return keyingi();
+  });
+
+  bot.command(['start', 'yordam', 'help'], (ctx) => ctx.reply(yordamMatni(), { parse_mode: 'HTML' }));
+
+  bot.command('yangi', async (ctx) => {
+    ombor.sessiya = null;
+    tahrirKutilmoqda = null;
+    await ctx.reply('🆕 Yangi suhbat boshlandi.');
+  });
+
+  bot.command('kanal', async (ctx) => {
+    const k = kanal();
+    if (!k) {
+      return ctx.reply(
+        'Kanal hali ulanmagan. Ikki yo\'l:\n1) Kanalingizdagi istalgan postni menga forward qiling, yoki\n2) Meni kanalga admin qilib qayta qo\'shing.',
+      );
+    }
+    try {
+      const c = await ctx.api.getChat(k);
+      const men = await ctx.api.getChatMember(k, ctx.me.id);
+      const yoza = men.status === 'administrator' && men.can_post_messages !== false;
+      await ctx.reply(`📢 Kanal: <b>${html(c.title)}</b>\nPost yozish huquqi: ${yoza ? '✅ bor' : '❌ yo\'q'}`, { parse_mode: 'HTML' });
+    } catch (e) {
+      await ctx.reply(`❌ Kanalga ulanib bo'lmadi: ${e.description || e.message}`);
+    }
+  });
+
+  bot.command('holat', async (ctx) => {
+    const q = Object.keys(ombor.d.qoralamalar).length;
+    await ctx.reply(
+      [
+        `📥 Post navbatida: ${postNavbat.kutmoqda}`,
+        `💬 Suhbat navbatida: ${suhbatNavbat.kutmoqda}`,
+        `📝 Ko'rib chiqilmagan qoralamalar: ${q}`,
+        `📢 Kanal: ${kanal() ? 'ulangan' : 'ulanmagan'}`,
+        `🍪 Instagram cookie: ${s.cookies && fs.existsSync(s.cookies) ? 'bor' : 'yo\'q'}`,
+        `🧠 Suhbat konteksti: ${ombor.sessiya ? 'davom etmoqda' : 'yangi'}`,
+      ].join('\n'),
+    );
+  });
+
+  // ---- Instagram postini qayta ishlash ----
+  async function postniIshla(chatId, h) {
+    const holat = await bot.api.sendMessage(chatId, `⏳ Navbatda: ${h.havola}`, { link_preview_options: { is_disabled: true } });
+    const yangila = (m) => bot.api.editMessageText(chatId, holat.message_id, m, { link_preview_options: { is_disabled: true } }).catch(() => {});
+    const id = crypto.randomBytes(4).toString('hex');
+    const papka = path.join(ishDir, id);
+    try {
+      await yangila(`📥 Yuklanmoqda: ${h.havola}`);
+      const post = await yukla(h.havola, { python: s.python, cookies: s.cookies, papka: path.join(papka, 'media'), vaqt: s.yuklashVaqt });
+
+      await yangila(`🧠 Tahlil qilinmoqda (${post.fayllar.length} ta fayl)…`);
+      const rasmlar = [];
+      for (const f of post.fayllar) {
+        if (f.tur === 'rasm') rasmlar.push(f.yol);
+        else rasmlar.push(...(await kadrlarAjrat(f.yol, path.join(papka, 'kadrlar'), { soni: post.fayllar.length > 3 ? 2 : 4 })));
+      }
+      const videoBor = post.fayllar.some((f) => f.tur === 'video');
+      let tahlil;
+      let tahlilXatosi = null;
+      try {
+        tahlil = await tahlilQil(post, rasmlar, videoBor, { claude: s.claude, model: s.claudeModel, vaqt: s.claudeVaqt, ishPapka: papka });
+      } catch (e) {
+        // Tahlil yiqilsa ham post yo'qolmaydi — asl matn bilan ko'rib chiqishga beriladi
+        tahlilXatosi = e.message;
+        tahlil = tahlilniTozala(null, post.matn);
+      }
+
+      const yuboriladi = post.fayllar.filter((f) => f.hajm <= YUKLASH_CHEGARASI);
+      const kattalar = post.fayllar.length - yuboriladi.length;
+      const matn = postMatni(post, tahlil);
+
+      const { fileIdlar } = await mediaYubor(bot.api, chatId, yuboriladi, matn);
+      yuboriladi.forEach((f, i) => (f.fileId = fileIdlar[i] || null));
+
+      ombor.qoralamaQosh({ id, havola: h.havola, post: { muallif: post.muallif, havola: post.havola, matn: post.matn }, tahlil, matn, fayllar: yuboriladi, papka, yaratildi: Date.now() });
+      await bot.api.deleteMessage(chatId, holat.message_id).catch(() => {});
+      await savolYubor(chatId, id, { tahlilXatosi, kattalar });
+    } catch (e) {
+      console.error(`[post] ${h.havola}:`, e.message, e.tafsilot ? `\n${String(e.tafsilot).slice(0, 1500)}` : '');
+      await yangila(`❌ ${h.havola}\n${e.message}`);
+      papkaniOchir(papka);
+    }
+  }
+
+  async function savolYubor(chatId, id, { tahlilXatosi = null, kattalar = 0 } = {}) {
+    const q = ombor.qoralama(id);
+    const ogoh = [];
+    const oldin = ombor.joylanganmi(q.havola);
+    if (oldin) ogoh.push(`⚠️ Bu post ${oldin.sana.slice(0, 10)} da kanalga joylangan.`);
+    if (tahlilXatosi) ogoh.push(`⚠️ Tahlil bo'lmadi: ${tahlilXatosi}`);
+    if (kattalar) ogoh.push(`⚠️ ${kattalar} ta fayl 50 MB dan katta — Telegram bot orqali yuborib bo'lmaydi, tashlab ketildi.`);
+    if (!q.fayllar.length) ogoh.push('⚠️ Yuboriladigan media yo\'q — faqat matn joylanadi.');
+    if (!kanal()) ogoh.push('⚠️ Kanal hali ulanmagan — /kanal');
+    const kb = new InlineKeyboard().text('✅ Kanalga', `k:${id}`).text('✏️ Matn', `t:${id}`).text('❌ Bekor', `b:${id}`);
+    await bot.api.sendMessage(chatId, [...ogoh, 'Kanalga joylaymi?'].join('\n'), { reply_markup: kb });
+  }
+
+  bot.callbackQuery(/^([ktb]):([0-9a-f]+)$/, async (ctx) => {
+    const [, amal, id] = ctx.match;
+    const q = ombor.qoralama(id);
+    if (!q) {
+      await ctx.answerCallbackQuery({ text: 'Bu qoralama endi yo\'q.' });
+      return ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => {});
+    }
+    if (amal === 'b') {
+      ombor.qoralamaOchir(id);
+      papkaniOchir(q.papka);
+      if (tahrirKutilmoqda === id) tahrirKutilmoqda = null;
+      await ctx.answerCallbackQuery({ text: 'Bekor qilindi' });
+      return ctx.editMessageText('❌ Bekor qilindi.');
+    }
+    if (amal === 't') {
+      tahrirKutilmoqda = id;
+      await ctx.answerCallbackQuery();
+      return ctx.reply('✏️ Yangi matnni yuboring (sarlavha va xulosa). Muallif, manba va teglar o\'zi qo\'shiladi. Bekor qilish — /yangi');
+    }
+    // amal === 'k'
+    const k = kanal();
+    if (!k) {
+      await ctx.answerCallbackQuery({ text: 'Kanal ulanmagan', show_alert: true });
+      return ctx.reply('Kanal ulanmagan: kanaldagi istalgan postni menga forward qiling yoki /kanal ni ko\'ring.');
+    }
+    await ctx.answerCallbackQuery({ text: 'Joylanmoqda…' });
+    try {
+      const { birinchi } = await mediaYubor(ctx.api, k, q.fayllar, q.matn);
+      const link = birinchi ? xabarHavolasi(birinchi.chat, birinchi.message_id) : null;
+      ombor.joylandi(q.havola, { kanal: k, xabar: birinchi?.message_id ?? null });
+      ombor.qoralamaOchir(id);
+      papkaniOchir(q.papka);
+      await ctx.editMessageText(link ? `✅ Kanalga joylandi: ${link}` : '✅ Kanalga joylandi.');
+    } catch (e) {
+      console.error('[kanal]', e);
+      await ctx.reply(`❌ Kanalga joylab bo'lmadi: ${e.description || e.message}\nBot kanalda admin va «post yozish» huquqi borligini tekshiring.`);
+    }
+  });
+
+  async function tahrirniQollash(ctx, id, matn) {
+    tahrirKutilmoqda = null;
+    const q = ombor.qoralama(id);
+    if (!q) return ctx.reply('Bu qoralama endi yo\'q.');
+    const tahlil = { ...q.tahlil, sarlavha: '', xulosa: matn.trim(), muhim: [], eslatma: '' };
+    const yangiMatn = postMatni(q.post, tahlil);
+    ombor.qoralamaYangila(id, { tahlil, matn: yangiMatn });
+    await mediaYubor(ctx.api, ctx.chat.id, q.fayllar, yangiMatn);
+    await savolYubor(ctx.chat.id, id);
+  }
+
+  // ---- Erkin suhbat va tadqiqot ----
+  async function suhbat(ctx, sorov) {
+    const chatId = ctx.chat.id;
+    const yozmoqda = setInterval(() => bot.api.sendChatAction(chatId, 'typing').catch(() => {}), 4500);
+    bot.api.sendChatAction(chatId, 'typing').catch(() => {});
+    try {
+      let javob;
+      try {
+        javob = await sora({ claude: s.claude, model: s.claudeModel, vaqt: s.claudeVaqt, cwd: suhbatDir, sessiya: ombor.sessiya, tizim: SUHBAT_TIZIMI, sorov });
+      } catch (e) {
+        // Eski sessiya topilmasa — yangisini boshlab bir marta qayta urinamiz
+        if (!ombor.sessiya || !/session|resume|conversation/i.test(e.tafsilot || e.message)) throw e;
+        ombor.sessiya = null;
+        javob = await sora({ claude: s.claude, model: s.claudeModel, vaqt: s.claudeVaqt, cwd: suhbatDir, tizim: SUHBAT_TIZIMI, sorov });
+      }
+      if (javob.sessiya) ombor.sessiya = javob.sessiya;
+      for (const bolak of matnniBol(javob.matn || '(bo\'sh javob)')) {
+        await bot.api.sendMessage(chatId, bolak, { link_preview_options: { is_disabled: true } });
+      }
+    } catch (e) {
+      console.error('[suhbat]', e.message, e.tafsilot ? String(e.tafsilot).slice(0, 800) : '');
+      await bot.api.sendMessage(chatId, `❌ ${e.message}`);
+    } finally {
+      clearInterval(yozmoqda);
+    }
+  }
+
+  async function faylniSaqla(ctx, fileId, nom) {
+    const f = await ctx.api.getFile(fileId);
+    const javob = await fetch(`https://api.telegram.org/file/bot${s.token}/${f.file_path}`);
+    if (!javob.ok) throw new Error(`Faylni olib bo'lmadi (${javob.status})`);
+    const xavfsizNom = `${Date.now()}_${(nom || path.basename(f.file_path)).replace(/[^\w.\-]+/g, '_')}`;
+    const yol = path.join(suhbatDir, 'fayllar', xavfsizNom);
+    fs.writeFileSync(yol, Buffer.from(await javob.arrayBuffer()));
+    return `fayllar/${xavfsizNom}`;
+  }
+
+  // Kanaldan forward qilingan istalgan post — kanalni ulaydi (boshqa ishlovchilardan oldin)
+  bot.on('message', async (ctx, keyingi) => {
+    const o = ctx.message.forward_origin;
+    if (o?.type !== 'channel') return keyingi();
+    ombor.kanalId = o.chat.id;
+    return ctx.reply(`📢 Kanal eslab qolindi: <b>${html(o.chat.title)}</b>. Tekshirish — /kanal`, { parse_mode: 'HTML' });
+  });
+
+  bot.on(['message:photo', 'message:document'], async (ctx) => {
+    const m = ctx.message;
+    const fid = m.photo ? m.photo[m.photo.length - 1].file_id : m.document.file_id;
+    const hajm = m.photo ? m.photo[m.photo.length - 1].file_size : m.document.file_size;
+    if (hajm && hajm > 20 * 1024 * 1024) return ctx.reply('❌ Fayl 20 MB dan katta — Telegram bot uni yuklab ololmaydi.');
+    let nisbiy;
+    try {
+      nisbiy = await faylniSaqla(ctx, fid, m.document?.file_name);
+    } catch (e) {
+      return ctx.reply(`❌ ${e.message}`);
+    }
+    const sorov = `${m.caption || 'Bu faylni ko\'rib chiq va nima ekanini, muhim jihatlarini tahlil qil.'}\n\nFayl (Read bilan och): ${nisbiy}`;
+    suhbatNavbat.qosh(() => suhbat(ctx, sorov));
+  });
+
+  bot.on('message:text', async (ctx) => {
+    const m = ctx.message;
+    if (tahrirKutilmoqda) return tahrirniQollash(ctx, tahrirKutilmoqda, m.text);
+    const havolalar = havolalarniTop(m.text).filter((h) => h.tur !== 'boshqa');
+    if (havolalar.length) {
+      for (const h of havolalar) postNavbat.qosh(() => postniIshla(ctx.chat.id, h));
+      return;
+    }
+    if (havolalarniTop(m.text).length) {
+      return ctx.reply('Bu Instagram profil havolasi shekilli. Menga aniq post, reels yoki story havolasini yuboring.');
+    }
+    suhbatNavbat.qosh(() => suhbat(ctx, m.text));
+  });
+
+  bot.catch((x) => console.error('[bot]', x.error));
+
+  /** Eski (ko'rib chiqilmagan) qoralamalarni va ularning fayllarini tozalaydi. */
+  bot.eskilarniTozala = () => {
+    for (const q of ombor.eskilarniOl(QORALAMA_YOSHI)) papkaniOchir(q.papka);
+  };
+  return bot;
+}

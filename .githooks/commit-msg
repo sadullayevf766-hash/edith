@@ -1,0 +1,5 @@
+#!/bin/sh
+# Harness commit-msg: sarlavha F<n>/C<n> · Faza-1|2 va tanadagi uch qator
+natija=$(node scripts/harness.mjs --commit-msg "$1" 2>&1)
+echo "$natija"
+echo "$natija" | grep -q "^harness v[0-9]* (commit-msg): to'g'ri$" || { echo "commit-msg: commit matni qoidaga mos emas" >&2; exit 1; }
