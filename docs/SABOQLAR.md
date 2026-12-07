@@ -12,3 +12,5 @@
 | 2026-12-07 | Tekshiruv skriptim «/kanal yuborgan — egasi emas» dedi | sed ichida regex `\s`, `\d` yeyildi — skript yolg'on edi; EGASI_ID to'g'ri (10 raqam, to'liq mos) | regexli skript — faylga Write bilan; g'alati natija — boshqa usulda qayta o'lchanadi |
 | 2026-12-07 | `setup-token` tokeni terminalda chiqdi, lekin `.env` ga ko'chirilmadi | token faqat terminalda bir marta ko'rinadi | bot ishga tushganda va `/holat` da token shakli tekshiriladi |
 | 2026-12-07 | Bot testi 6 yurishdan 1 tasida yiqildi | belgilangan kutish (80–120 ms) band kompyuterda yetmaydi | navbatdagi ish — shart bilan kutiladi (`kutShart`, 5 s chegara) |
+| 2026-12-07 | To'g'ri token ham «noto'g'ri shaklda» chiqdi | terminal tokenni ikki qatorga bo'lgan — nusxada ichida bo'sh joy | `envYukla` tokendagi bo'sh joyni o'zi olib tashlaydi |
+| 2026-12-07 | Tahlil bandi so'z o'rtasida uzildi («…, N») | 200 belgida qattiq kesilgan | so'z chegarasida kesib «…» qo'yiladi, band chegarasi 260 |

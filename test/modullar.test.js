@@ -163,6 +163,9 @@ test('tahlil: javob tozalanadi, chegaralanadi, zaxira matn ishlaydi', () => {
   assert.deepEqual(t.teglar, ['Ilmfan', 'AI', 'x', 'y', 'z', 'q']);
   assert.equal(t.eslatma, '');
   assert.equal(tahlilniTozala(null, 'asl matn').xulosa, 'asl matn');
+  const uzun = tahlilniTozala({ muhim: ['so\'z '.repeat(80)] }).muhim[0];
+  assert.ok(uzun.length <= 260 && uzun.endsWith('so\'z…'), uzun.slice(-10));
+  assert.ok(tahlilniTozala({ sarlavha: 'x'.repeat(200) }).sarlavha.endsWith('…'));
 });
 
 test('tahlil: so\'rov fayllar va matnni o\'z ichiga oladi; tahlilQil nisbiy yo\'l beradi', async () => {
@@ -249,11 +252,16 @@ test('navbat: ketma-ket bajaradi, xato keyingisini to\'xtatmaydi', async () => {
 test('sozlama: .env o\'qiladi, mavjud qiymat ustidan yozilmaydi; token majburiy', () => {
   const d = vaqtinchalik();
   const f = path.join(d, '.env');
-  fs.writeFileSync(f, '# izoh\nEDITH_T1="qiymat"\nEDITH_T2 = boshqa \nnotogri qator\n');
+  fs.writeFileSync(f, '# izoh\nEDITH_T1="qiymat"\nEDITH_T2 = boshqa \nnotogri qator\nCLAUDE_CODE_OAUTH_TOKEN=sk-ant-oat01-abc def  ghi\n');
+  const oldingiToken = process.env.CLAUDE_CODE_OAUTH_TOKEN;
+  delete process.env.CLAUDE_CODE_OAUTH_TOKEN;
   process.env.EDITH_T2 = 'oldingi';
   assert.equal(envYukla(f), true);
   assert.equal(process.env.EDITH_T1, 'qiymat');
   assert.equal(process.env.EDITH_T2, 'oldingi');
+  assert.equal(process.env.CLAUDE_CODE_OAUTH_TOKEN, 'sk-ant-oat01-abcdefghi');
+  if (oldingiToken === undefined) delete process.env.CLAUDE_CODE_OAUTH_TOKEN;
+  else process.env.CLAUDE_CODE_OAUTH_TOKEN = oldingiToken;
   assert.equal(envYukla(path.join(d, 'yoq')), false);
   delete process.env.EDITH_T1;
   delete process.env.EDITH_T2;

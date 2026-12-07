@@ -44,13 +44,21 @@ export function tahlilSorovi({ muallif, matn, havola, joy }, rasmlar, videoBor) 
 
 /** Claude javobini tekshirib, xavfsiz shaklga keltiradi. */
 export function tahlilniTozala(j, zaxiraMatn = '') {
-  const s = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  // Chegaradan oshsa — so'z chegarasida kesib, «…» qo'yiladi (so'z o'rtasida uzilmasin)
+  const s = (v, max) => {
+    if (typeof v !== 'string') return '';
+    const t = v.trim();
+    if (t.length <= max) return t;
+    const kesik = t.slice(0, max - 1);
+    const bosh = kesik.lastIndexOf(' ');
+    return (bosh > max * 0.6 ? kesik.slice(0, bosh) : kesik).replace(/[\s,;:]+$/, '') + '…';
+  };
   const r = j && typeof j === 'object' ? j : {};
   const teglar = (Array.isArray(r.teglar) ? r.teglar : [])
     .map((t) => String(t).replace(/^#/, '').replace(/[^\p{L}\p{N}_]/gu, ''))
     .filter(Boolean)
     .slice(0, 6);
-  const muhim = (Array.isArray(r.muhim) ? r.muhim : []).map((m) => s(String(m), 200)).filter(Boolean).slice(0, 4);
+  const muhim = (Array.isArray(r.muhim) ? r.muhim : []).map((m) => s(String(m), 260)).filter(Boolean).slice(0, 4);
   return {
     sarlavha: s(r.sarlavha, 120),
     xulosa: s(r.xulosa, 900) || s(zaxiraMatn, 900),

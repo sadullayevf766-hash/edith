@@ -14,6 +14,8 @@ export function envYukla(fayl = path.join(ILDIZ, '.env')) {
     if (!m) continue;
     let qiymat = m[2];
     if (/^(['"]).*\1$/.test(qiymat)) qiymat = qiymat.slice(1, -1);
+    // Token terminaldan ikki qatorga bo'lingan holda nusxalanadi — ichidagi bo'sh joy olib tashlanadi (2026-12-07 o'lchov)
+    if (m[1] === 'CLAUDE_CODE_OAUTH_TOKEN') qiymat = qiymat.replace(/\s+/g, '');
     if (process.env[m[1]] === undefined) process.env[m[1]] = qiymat;
   }
   return true;
