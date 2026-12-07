@@ -181,6 +181,32 @@ test('bot: Instagram havolasi — yuklash, tahlil, ko\'rib chiqish, kanalga joyl
   assert.equal(fs.existsSync(papka), false);
 });
 
+test('bot: video tayyorlanadi va o\'lchami, muqovasi bilan yuboriladi', async () => {
+  const yukla = async (havola, o) => {
+    fs.mkdirSync(o.papka, { recursive: true });
+    const f = path.join(o.papka, '01.mp4');
+    fs.writeFileSync(f, 'x');
+    return { fayllar: [{ yol: f, tur: 'video', hajm: 1 }], muallif: 'v', matn: 'm', havola };
+  };
+  let tayyorlangan = 0;
+  const videoTayyorla = async (yol) => {
+    tayyorlangan++;
+    const muqova = yol + '.jpg';
+    fs.writeFileSync(muqova, 'j');
+    return { yol, eni: 1080, boyi: 1920, davom: 22, muqova, hajm: 5, ogirildi: true };
+  };
+  const kadrlarAjrat = async () => [];
+  const tahlilQil = async () => ({ sarlavha: 'S', xulosa: 'X', muhim: [], teglar: [], eslatma: '' });
+  const { bot, yuborilgan } = botTayyorla({ vositalar: { yukla, videoTayyorla, kadrlarAjrat, tahlilQil } });
+  await bot.handleUpdate(matnli(7, 'https://www.instagram.com/reel/VID/'));
+  await kut(80);
+  assert.equal(tayyorlangan, 1);
+  const v = yuborilgan.find((y) => y.method === 'sendVideo');
+  assert.ok(v, 'sendVideo chaqirilmadi');
+  assert.deepEqual([v.payload.width, v.payload.height, v.payload.duration, v.payload.supports_streaming], [1080, 1920, 22, true]);
+  assert.ok(v.payload.thumbnail, 'muqova yo\'q');
+});
+
 test('bot: tahlil yiqilsa ham post yo\'qolmaydi; yuklash xatosi xabar qilinadi', async () => {
   const yukla = async (havola, o) => {
     if (havola.includes('YOQ')) throw Object.assign(new Error('Post topilmadi.'), { sabab: 'topilmadi' });

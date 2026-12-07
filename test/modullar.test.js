@@ -47,6 +47,8 @@ test('yuklash: xato sabablari tarjimasi', () => {
   assert.equal(xatoniTarjima('NotFoundError: Requested user could not be found', false).sabab, 'topilmadi');
   assert.match(xatoniTarjima('NotFoundError', true).message, /yopiq/);
   assert.equal(xatoniTarjima('429 Too Many Requests', true).sabab, 'cheklov');
+  assert.match(xatoniTarjima("HttpError: '400 Bad Request' for 'https://www.instagram.com/api/v1/media/1/info/'", true).message, /qulflangan/);
+  assert.doesNotMatch(xatoniTarjima('400 Bad Request', false).message, /qulflangan/);
   assert.equal(xatoniTarjima('', true).sabab, 'nomalum');
 });
 
@@ -58,6 +60,8 @@ test('yuklash: papkadagi media va metadata o\'qiladi, tartib sonli', () => {
   fs.writeFileSync(path.join(d, '01_1.jpg'), 'z');
   fs.writeFileSync(path.join(d, '01_1.jpg.json'), '{buzuq');
   fs.writeFileSync(path.join(d, 'izoh.txt'), 'e');
+  fs.writeFileSync(path.join(d, '02_5.muqova.jpg'), 'm');
+  fs.writeFileSync(path.join(d, '02_5.h264.mp4'), 'h');
   const { fayllar, meta } = natijaniOqi(d);
   assert.deepEqual(fayllar.map((f) => [path.basename(f.yol), f.tur]), [['01_1.jpg', 'rasm'], ['02_5.mp4', 'video'], ['10_9.jpg', 'rasm']]);
   assert.equal(meta.username, 'ali');

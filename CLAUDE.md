@@ -22,7 +22,7 @@
 | **Beqaror testlar** | yo'q (`docs/BEQAROR.md`) |
 | **Deploy qachon** | (b) tayyor bo'lganda, ruxsat bilan — Render (egasi, 2026-12-07) |
 | **Commit sarlavhasi** | `F<n> · Faza-…` |
-| **Oxirgi yashil sana** | 2026-12-07 — `pnpm verify:tez` → 49 test o'tdi, harness to'g'ri |
+| **Oxirgi yashil sana** | 2026-12-07 — `pnpm verify:tez` → 56 test o'tdi, harness to'g'ri |
 
 ## C. EDITH QOIDALARI
 - **Manbalar:** nima quriladi — egasi suhbati (2026-12-07) va `HOLAT.md` → «Qarorlar». Zid kelsa — egasidan so'raladi.

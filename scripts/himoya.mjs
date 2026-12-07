@@ -96,9 +96,18 @@ export function tekshir(kirish, { faqatPush = false } = {}) {
 export function sessiyaEslatma(kirish) {
   const yol = kirish?.transcript_path;
   if (!yol || !fs.existsSync(yol)) return null;
-  const token = Math.round(fs.statSync(yol).size / 4);
+  // Haqiqiy kontekst — oxirgi javobning usage yozuvidan (2026-12-07 o'lchov: fayl hajmi/4 = 583k, usage = 237k —
+  // yozuv faylida metadata va qayta yozilgan natijalar ko'p, «bayt/4» 2,5 baravar oshirib ko'rsatadi)
+  const hajm = fs.statSync(yol).size;
+  const fd = fs.openSync(yol, 'r');
+  const oxir = Buffer.alloc(Math.min(hajm, 2_000_000));
+  fs.readSync(fd, oxir, 0, oxir.length, hajm - oxir.length);
+  fs.closeSync(fd);
+  const usage = [...oxir.toString('utf8').matchAll(/"usage":\{"input_tokens":(\d+),"cache_creation_input_tokens":(\d+),"cache_read_input_tokens":(\d+)/g)].pop();
+  const token = usage ? Number(usage[1]) + Number(usage[2]) + Number(usage[3]) : Math.round(hajm / 4);
+  const qanday = usage ? '' : ' (taxmin: fayl hajmidan)';
   const chegara = [800_000, 600_000, 400_000, 200_000].find((c) => token >= c);
-  return chegara ? `Eslatma: sessiya konteksti ~${Math.round(token / 1000)} ming tokendan oshdi (${chegara / 1000}k) — HOLAT.md ga topshiriq yozib, yangi sessiya ko'rib chiqilsin.` : null;
+  return chegara ? `Eslatma: sessiya konteksti ~${Math.round(token / 1000)} ming tokendan oshdi (${chegara / 1000}k)${qanday} — HOLAT.md ga topshiriq yozib, yangi sessiya ko'rib chiqilsin.` : null;
 }
 
 async function main() {

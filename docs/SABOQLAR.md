@@ -5,3 +5,7 @@
 | 2026-12-07 | `node --test test/` — «Cannot find module» | Node 24 papkani argument sifatida qabul qilmaydi | test glob bilan: `node --test "test/*.test.js"` |
 | 2026-12-07 | heredoc ichidagi node skriptida `\b`, `\w` regex yo'qoldi | heredoc/`node -` `\` ni yeydi (global 12-bo'lim) | regex tahriri — Edit yoki faylga yozilgan skript |
 | 2026-12-07 | Instagram kirishsiz `NotFoundError` | Instagram anonim so'rovlarni bloklaydi | yuklash cookie bilan; xato matni foydalanuvchiga tushunarli |
+| 2026-12-07 | `.env` dagi Claude tokeni — `401 Invalid bearer token` | `setup-token` brauzerda bergan kod tokenning o'zi emas: kod terminalga qo'yiladi, token keyin chiqadi | token `sk-ant-oat01-` bilan boshlanadi — shakl tekshiriladi |
+| 2026-12-07 | Instagram videolari Telegram'da noto'g'ri o'lchamda chiqishi mumkin edi | Instagram faqat VP9 beradi (ffprobe: 10/10 vp9) | video doim ffprobe → kerak bo'lsa H.264 (`src/video.js`) |
+| 2026-12-07 | Sinovda reels 1 o'rniga 2 fayl yuborildi | papkadagi `.muqova.jpg` media deb sanaldi | yordamchi fayllar (`.muqova.jpg`, `.h264.mp4`) media ro'yxatidan chiqariladi |
+| 2026-12-07 | himoya `--sessiya` «~478k token» dedi | fayl hajmi/4 — yozuv faylida metadata ko'p; haqiqiy `usage` = 237k | kontekst oxirgi `usage` dan o'qiladi, yo'q bo'lsa «taxmin» deb yoziladi |

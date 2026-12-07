@@ -7,6 +7,7 @@ import { Bot, InlineKeyboard, InputFile, InputMediaBuilder } from 'grammy';
 import { havolalarniTop } from './havola.js';
 import { yukla as yuklaAsl } from './yuklash.js';
 import { kadrlarAjrat as kadrlarAsl } from './kadr.js';
+import { videoTayyorla as videoAsl } from './video.js';
 import { tahlilQil as tahlilAsl, tahlilniTozala } from './tahlil.js';
 import { sora as soraAsl } from './claude.js';
 import { postMatni, izohniBol, matnniBol, guruhla, html } from './post.js';
@@ -59,19 +60,28 @@ export function xabarHavolasi(chat, xabarId) {
 export async function mediaYubor(api, chatId, fayllar, matn) {
   const { izoh, alohida } = izohniBol(matn);
   const manba = (f) => f.fileId || new InputFile(f.yol);
+  // Video o'lchami va muqovasi — Telegram videoni to'g'ri nisbatda ko'rsatishi uchun (file_id bilan qayta yuborishda kerak emas)
+  const videoO = (f) => {
+    const o = { supports_streaming: true };
+    if (f.fileId) return o;
+    if (f.eni && f.boyi) Object.assign(o, { width: f.eni, height: f.boyi });
+    if (f.davom) o.duration = f.davom;
+    if (f.muqova) o.thumbnail = new InputFile(f.muqova);
+    return o;
+  };
   const fileIdlar = [];
   let birinchi = null;
   if (fayllar.length === 1) {
     const f = fayllar[0];
     const o = { caption: izoh || undefined, parse_mode: 'HTML' };
-    const x = f.tur === 'video' ? await api.sendVideo(chatId, manba(f), { ...o, supports_streaming: true }) : await api.sendPhoto(chatId, manba(f), o);
+    const x = f.tur === 'video' ? await api.sendVideo(chatId, manba(f), { ...o, ...videoO(f) }) : await api.sendPhoto(chatId, manba(f), o);
     fileIdlar.push(fileIdOl(x));
     birinchi = x;
   } else if (fayllar.length > 1) {
     for (const [gi, guruh] of guruhla(fayllar).entries()) {
       const media = guruh.map((f, i) => {
         const o = gi === 0 && i === 0 && izoh ? { caption: izoh, parse_mode: 'HTML' } : {};
-        return f.tur === 'video' ? InputMediaBuilder.video(manba(f), { ...o, supports_streaming: true }) : InputMediaBuilder.photo(manba(f), o);
+        return f.tur === 'video' ? InputMediaBuilder.video(manba(f), { ...o, ...videoO(f) }) : InputMediaBuilder.photo(manba(f), o);
       });
       const xlar = await api.sendMediaGroup(chatId, media);
       for (const x of xlar) fileIdlar.push(fileIdOl(x));
@@ -103,6 +113,7 @@ export function botYarat(s, ombor, vositalar = {}) {
   const kadrlarAjrat = vositalar.kadrlarAjrat || kadrlarAsl;
   const tahlilQil = vositalar.tahlilQil || tahlilAsl;
   const sora = vositalar.sora || soraAsl;
+  const videoTayyorla = vositalar.videoTayyorla || videoAsl;
 
   const bot = new Bot(s.token);
   const postNavbat = new Navbat();
@@ -189,6 +200,14 @@ export function botYarat(s, ombor, vositalar = {}) {
       await yangila(`📥 Yuklanmoqda: ${h.havola}`);
       const post = await yukla(h.havola, { python: s.python, cookies: s.cookies, papka: path.join(papka, 'media'), vaqt: s.yuklashVaqt });
 
+      const videolar = post.fayllar.filter((f) => f.tur === 'video');
+      if (videolar.length) {
+        await yangila(`🎞 Video tayyorlanmoqda (${videolar.length} ta)…`);
+        for (const f of videolar) {
+          const v = await videoTayyorla(f.yol);
+          Object.assign(f, { yol: v.yol, hajm: v.hajm, eni: v.eni, boyi: v.boyi, davom: v.davom, muqova: v.muqova });
+        }
+      }
       await yangila(`🧠 Tahlil qilinmoqda (${post.fayllar.length} ta fayl)…`);
       const rasmlar = [];
       for (const f of post.fayllar) {

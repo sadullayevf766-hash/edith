@@ -26,6 +26,15 @@ export function xatoniTarjima(stderr, cookiesBor) {
       s,
     );
   }
+  // Instagram mavjud bo'lmagan post uchun ham, qulflangan (checkpoint) hisob uchun ham "400 Bad Request" beradi
+  // (Yukla Bot o'lchovi, 2026-11-04 va 2026-11-20)
+  if (/400 Bad Request/i.test(s) && cookiesBor) {
+    return new YuklashXatosi(
+      'topilmadi',
+      'Post topilmadi yoki Instagram hisobi qulflangan (checkpoint). Instagram ilovasida cookie egasi hisobga kirib tekshiring.',
+      s,
+    );
+  }
   if (/NotFound|not be found|404|does not exist/i.test(s)) {
     return new YuklashXatosi(
       'topilmadi',
@@ -49,6 +58,7 @@ export function natijaniOqi(papka) {
   for (const nom of nomlar) {
     const ext = path.extname(nom).toLowerCase();
     if (!RASM.has(ext) && !VIDEO.has(ext)) continue;
+    if (/\.(muqova\.jpg|h264\.mp4)$/i.test(nom)) continue; // video.js yasagan yordamchi fayllar — post mediasi emas
     const yol = path.join(papka, nom);
     const metaYol = yol + '.json';
     let m = null;

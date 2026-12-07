@@ -153,7 +153,12 @@ test('himoya: sessiya eslatmasi', () => {
   fs.writeFileSync(f, 'x'.repeat(10));
   assert.equal(sessiyaEslatma({ transcript_path: f }), null);
   fs.writeFileSync(f, Buffer.alloc(900_000));
-  assert.match(sessiyaEslatma({ transcript_path: f }), /200k/);
+  assert.match(sessiyaEslatma({ transcript_path: f }), /200k\) \(taxmin/);
+  const u = (n) => `{"message":{"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":${n},"output_tokens":5}}}\n`;
+  fs.writeFileSync(f, 'x'.repeat(3_000_000) + u(150_000));
+  assert.equal(sessiyaEslatma({ transcript_path: f }), null, 'usage bor — fayl hajmiga qaralmaydi');
+  fs.writeFileSync(f, u(100) + u(410_000));
+  assert.match(sessiyaEslatma({ transcript_path: f }), /~410 ming.*\(400k\) —/);
   assert.equal(sessiyaEslatma({}), null);
 });
 
