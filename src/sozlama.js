@@ -43,6 +43,17 @@ export function claudeTop(env = process.env) {
   return fs.existsSync(lokal) ? lokal : 'claude';
 }
 
+/**
+ * Claude tokeni shakli: `claude setup-token` beradigan token `sk-ant-oat` bilan boshlanadi.
+ * O'lchangan (2026-12-07): `.env` ga brauzer kodi qo'yilgan — CLI `401 Invalid bearer token` bergan.
+ * @returns {'yoq'|'shakl-xato'|'ok'}
+ */
+export function claudeTokenHolati(env = process.env) {
+  const t = (env.CLAUDE_CODE_OAUTH_TOKEN || '').trim();
+  if (!t) return 'yoq';
+  return /^sk-ant-oat\d*-[\w-]{20,}$/.test(t) ? 'ok' : 'shakl-xato';
+}
+
 export function sozlamaOl(env = process.env) {
   const token = env.EDITH_TOKEN || env.BOT_TOKEN;
   if (!token) throw new Error('EDITH_TOKEN .env faylida yo\'q');

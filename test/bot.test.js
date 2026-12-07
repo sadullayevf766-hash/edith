@@ -89,6 +89,14 @@ const matnli = (from, text, qoshimcha = {}) => ({
   message: { message_id: uid, date: 0, chat: { id: from, type: 'private' }, from: { id: from, is_bot: false, first_name: 'X' }, text, ...qoshimcha },
 });
 const kut = (ms = 30) => new Promise((r) => setTimeout(r, ms));
+// Navbatdagi ish tugashini belgilangan vaqt emas, shart bilan kutadi (band kompyuterda yolg'on qizil bo'lmasin)
+async function kutShart(shart, chegara = 5000) {
+  const t0 = Date.now();
+  while (!shart()) {
+    if (Date.now() - t0 > chegara) throw new Error(`shart ${chegara} ms ichida bajarilmadi`);
+    await kut(10);
+  }
+}
 
 test('bot: begonaga javob yo\'q; egasi yo\'q bo\'lsa /start ID ni aytadi', async () => {
   const { bot, yuborilgan } = botTayyorla();
@@ -128,7 +136,7 @@ test('bot: oddiy savol — Claude suhbatiga ketadi, sessiya saqlanadi', async ()
   const sora = async (o) => ((sorov = o), { matn: 'javob', sessiya: 'S1' });
   const { bot, ombor, yuborilgan } = botTayyorla({ vositalar: { sora } });
   await bot.handleUpdate(matnli(7, 'Kvant kompyuter nima?'));
-  await kut();
+  await kutShart(() => yuborilgan.some((y) => y.method === 'sendMessage' && y.payload.text === 'javob'));
   assert.equal(sorov.sorov, 'Kvant kompyuter nima?');
   assert.equal(ombor.sessiya, 'S1');
   assert.ok(yuborilgan.some((y) => y.method === 'sendMessage' && y.payload.text === 'javob'));
@@ -144,7 +152,7 @@ test('bot: eski sessiya topilmasa — yangi sessiya bilan qayta uriniladi', asyn
   const { bot, ombor } = botTayyorla({ vositalar: { sora } });
   ombor.sessiya = 'eski';
   await bot.handleUpdate(matnli(7, 'savol'));
-  await kut();
+  await kutShart(() => ombor.sessiya === 'S2');
   assert.equal(n, 2);
   assert.equal(ombor.sessiya, 'S2');
 });
@@ -159,7 +167,7 @@ test('bot: Instagram havolasi — yuklash, tahlil, ko\'rib chiqish, kanalga joyl
   const tahlilQil = async () => ({ sarlavha: 'Sarlavha', xulosa: 'Xulosa', muhim: [], teglar: ['tag'], eslatma: '' });
   const { bot, ombor, yuborilgan } = botTayyorla({ vositalar: { yukla, tahlilQil } });
   await bot.handleUpdate(matnli(7, 'https://www.instagram.com/p/ABC/?igsh=1'));
-  await kut(80);
+  await kutShart(() => yuborilgan.some((y) => y.method === 'sendMessage' && y.payload.reply_markup));
   const savol = yuborilgan.find((y) => y.method === 'sendMessage' && y.payload.reply_markup);
   assert.ok(savol, 'tugmali savol yuborilmadi');
   const id = Object.keys(ombor.d.qoralamalar)[0];
@@ -199,7 +207,7 @@ test('bot: video tayyorlanadi va o\'lchami, muqovasi bilan yuboriladi', async ()
   const tahlilQil = async () => ({ sarlavha: 'S', xulosa: 'X', muhim: [], teglar: [], eslatma: '' });
   const { bot, yuborilgan } = botTayyorla({ vositalar: { yukla, videoTayyorla, kadrlarAjrat, tahlilQil } });
   await bot.handleUpdate(matnli(7, 'https://www.instagram.com/reel/VID/'));
-  await kut(80);
+  await kutShart(() => yuborilgan.some((y) => y.method === 'sendMessage' && y.payload.reply_markup));
   assert.equal(tayyorlangan, 1);
   const v = yuborilgan.find((y) => y.method === 'sendVideo');
   assert.ok(v, 'sendVideo chaqirilmadi');
@@ -218,7 +226,9 @@ test('bot: tahlil yiqilsa ham post yo\'qolmaydi; yuklash xatosi xabar qilinadi',
   };
   const { bot, ombor, yuborilgan } = botTayyorla({ vositalar: { yukla, tahlilQil } });
   await bot.handleUpdate(matnli(7, 'https://instagram.com/reel/BOR/ https://instagram.com/p/YOQ/'));
-  await kut(120);
+  await kutShart(
+    () => yuborilgan.some((y) => /Tahlil bo'lmadi/.test(y.payload.text || '')) && yuborilgan.some((y) => y.method === 'editMessageText' && /Post topilmadi/.test(y.payload.text)),
+  );
   const q = Object.values(ombor.d.qoralamalar)[0];
   assert.match(q.matn, /asl matn/);
   assert.ok(yuborilgan.some((y) => /Tahlil bo'lmadi/.test(y.payload.text || '')));

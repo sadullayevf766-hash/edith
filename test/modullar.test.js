@@ -11,7 +11,7 @@ import { tahlilniTozala, tahlilSorovi, tahlilQil } from '../src/tahlil.js';
 import { postMatni, izohniBol, matnniBol, guruhla, html, korinadiganUzunlik } from '../src/post.js';
 import { Ombor } from '../src/ombor.js';
 import { Navbat } from '../src/navbat.js';
-import { envYukla, sozlamaOl } from '../src/sozlama.js';
+import { envYukla, sozlamaOl, claudeTokenHolati } from '../src/sozlama.js';
 
 const vaqtinchalik = () => fs.mkdtempSync(path.join(os.tmpdir(), 'edith-test-'));
 
@@ -261,4 +261,7 @@ test('sozlama: .env o\'qiladi, mavjud qiymat ustidan yozilmaydi; token majburiy'
   const s = sozlamaOl({ EDITH_TOKEN: 't', EGASI_ID: '42', PYTHON: 'p', CLAUDE_BIN: 'c', INSTAGRAM_COOKIES: 'k.txt' });
   assert.deepEqual([s.egasiId, s.python, s.claude, path.basename(s.cookies)], [42, 'p', 'c', 'k.txt']);
   assert.equal(sozlamaOl({ EDITH_TOKEN: 't' }).egasiId, null);
+  assert.equal(claudeTokenHolati({}), 'yoq');
+  assert.equal(claudeTokenHolati({ CLAUDE_CODE_OAUTH_TOKEN: 'brauzer-kodi-namuna#holat' }), 'shakl-xato');
+  assert.equal(claudeTokenHolati({ CLAUDE_CODE_OAUTH_TOKEN: ' sk-ant-oat01-' + 'a'.repeat(90) + ' ' }), 'ok');
 });

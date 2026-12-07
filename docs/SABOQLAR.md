@@ -9,3 +9,6 @@
 | 2026-12-07 | Instagram videolari Telegram'da noto'g'ri o'lchamda chiqishi mumkin edi | Instagram faqat VP9 beradi (ffprobe: 10/10 vp9) | video doim ffprobe → kerak bo'lsa H.264 (`src/video.js`) |
 | 2026-12-07 | Sinovda reels 1 o'rniga 2 fayl yuborildi | papkadagi `.muqova.jpg` media deb sanaldi | yordamchi fayllar (`.muqova.jpg`, `.h264.mp4`) media ro'yxatidan chiqariladi |
 | 2026-12-07 | himoya `--sessiya` «~478k token» dedi | fayl hajmi/4 — yozuv faylida metadata ko'p; haqiqiy `usage` = 237k | kontekst oxirgi `usage` dan o'qiladi, yo'q bo'lsa «taxmin» deb yoziladi |
+| 2026-12-07 | Tekshiruv skriptim «/kanal yuborgan — egasi emas» dedi | sed ichida regex `\s`, `\d` yeyildi — skript yolg'on edi; EGASI_ID to'g'ri (10 raqam, to'liq mos) | regexli skript — faylga Write bilan; g'alati natija — boshqa usulda qayta o'lchanadi |
+| 2026-12-07 | `setup-token` tokeni terminalda chiqdi, lekin `.env` ga ko'chirilmadi | token faqat terminalda bir marta ko'rinadi | bot ishga tushganda va `/holat` da token shakli tekshiriladi |
+| 2026-12-07 | Bot testi 6 yurishdan 1 tasida yiqildi | belgilangan kutish (80–120 ms) band kompyuterda yetmaydi | navbatdagi ish — shart bilan kutiladi (`kutShart`, 5 s chegara) |

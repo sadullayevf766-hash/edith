@@ -13,11 +13,13 @@
 - Jonli (2026-12-07): karusel `Df68uJLCHBX` 9 video 26 s, reels `De-RxvXoqPW` 1 video 11 s (cookie bilan, muallif va caption bor);
   ffprobe — hammasi vp9; o'girish: reels 1080x1920 15,5 s → h264+aac 4,3 MB; egasining chatiga yuborildi: reels 5,8 s, karusel 9,0 s.
 - Claude jonli: `401 Invalid bearer token` — `.env` dagi qiymat 92 belgi, `sk-ant-oat01-` bilan boshlanmaydi (brauzer kodi).
+  Egasi `setup-token` ni tugatdi (terminal: «token created successfully»), lekin token `.env` ga hali ko'chirilmagan (tekshirildi).
+- Kanal «Fayzulla | AI Producer»: bot admin, lekin qo'shilgan paytda bot ishlamagan — kanal ID si kelmagan (getUpdates: faqat /kanal xabari).
 - Jonli: `node src/index.js` → «Edith ishga tushdi: @EdithResearcherAssistantBot» (Telegram'ga ulandi). Kadr ajratish haqiqiy ffmpeg bilan — 4 kadr.
 
 ## Keyingi
 1. Egasi: terminalda `claude setup-token` → brauzer kodini **terminalga** qo'yish → chiqqan `sk-ant-oat01-…` tokenni `.env` ga (CH-2).
-2. Egasi: kanaldagi istalgan postni botga forward (kanal ulanadi), `/kanal` bilan tekshirish.
+2. Egasi: `pnpm start` ishlab turganda kanaldagi istalgan postni botga forward (kanal ulanadi), `/kanal` bilan tekshirish.
 3. Jonli sinov (Faza-2): rasm post, karusel, reels — Claude tahlili bilan, kanalgacha (CH-4).
 4. Render deploy (Docker: Node + Python/gallery-dl + ffmpeg + Claude CLI) — ruxsat bilan (CH-1).
 

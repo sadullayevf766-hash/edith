@@ -1,7 +1,7 @@
 // Edith — ishga tushirish nuqtasi.
 import fs from 'node:fs';
 import path from 'node:path';
-import { envYukla, sozlamaOl } from './sozlama.js';
+import { envYukla, sozlamaOl, claudeTokenHolati } from './sozlama.js';
 import { Ombor } from './ombor.js';
 import { botYarat } from './bot.js';
 
@@ -29,5 +29,8 @@ await bot.start({
     console.log(`  instagram cookie: ${s.cookies && fs.existsSync(s.cookies) ? 'bor' : 'YO\'Q'}`);
     console.log(`  python: ${s.python}`);
     console.log(`  claude: ${s.claude}`);
+    const th = claudeTokenHolati();
+    if (th === 'shakl-xato') console.log("  ⚠️ CLAUDE_CODE_OAUTH_TOKEN noto'g'ri shaklda — sk-ant-oat01-… bo'lishi kerak (claude setup-token oxirida chiqadi)");
+    if (th === 'yoq') console.log("  claude tokeni: .env da yo'q — kompyuterdagi claude kirishi ishlatiladi");
   },
 });

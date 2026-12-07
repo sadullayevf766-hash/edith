@@ -12,6 +12,7 @@ import { tahlilQil as tahlilAsl, tahlilniTozala } from './tahlil.js';
 import { sora as soraAsl } from './claude.js';
 import { postMatni, izohniBol, matnniBol, guruhla, html } from './post.js';
 import { Navbat } from './navbat.js';
+import { claudeTokenHolati } from './sozlama.js';
 
 export const YUKLASH_CHEGARASI = 50 * 1024 * 1024; // Bot API orqali yuborish chegarasi
 const QORALAMA_YOSHI = 3 * 24 * 3600 * 1000;
@@ -186,6 +187,7 @@ export function botYarat(s, ombor, vositalar = {}) {
         `📢 Kanal: ${kanal() ? 'ulangan' : 'ulanmagan'}`,
         `🍪 Instagram cookie: ${s.cookies && fs.existsSync(s.cookies) ? 'bor' : 'yo\'q'}`,
         `🧠 Suhbat konteksti: ${ombor.sessiya ? 'davom etmoqda' : 'yangi'}`,
+        `🔑 Claude tokeni: ${{ ok: 'bor', yoq: ".env da yo'q", 'shakl-xato': "❌ noto'g'ri shaklda" }[claudeTokenHolati()]}`,
       ].join('\n'),
     );
   });
