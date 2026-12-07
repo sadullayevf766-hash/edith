@@ -17,7 +17,7 @@
 | **Xavfli amallar** | kanalga post (faqat egasi «✅» bilan) · Render deploy · `git push` · `.env` va cookie fayli |
 | **Xavfsizlik — muhim qismlar** | egasi filtri (`EGASI_ID`) · Claude vositalari (faqat o'qish/qidiruv, Bash/Write yopiq) · fayl yuklash (Telegram → `data/suhbat/fayllar`) · sirlar |
 | **Kutubxona auditi** | `pnpm audit --prod --audit-level=high` — chiqishda |
-| **Jonli serverlar** | hozircha yo'q (lokal); keyin Render — CH-1 |
+| **Jonli serverlar** | hozircha yo'q (lokal); Render worker `edith` tayyorlangan, hali yaratilmagan — `docs/RENDER.md`, CH-1 |
 | **Kuzatuv va kim javob beradi** | hozircha konsol jurnali; xatolar egasiga botda xabar bo'lib keladi — egasi o'zi |
 | **Beqaror testlar** | yo'q (`docs/BEQAROR.md`) |
 | **Deploy qachon** | (b) tayyor bo'lganda, ruxsat bilan — Render (egasi, 2026-12-07) |

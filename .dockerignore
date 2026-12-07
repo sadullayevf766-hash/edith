@@ -1,0 +1,14 @@
+# Obrazga sirlar, holat va lokal fayllar tushmasin
+.env
+.env.*
+cookies/
+data/
+node_modules/
+coverage/
+*.log
+.git/
+.githooks/
+.claude/
+test/
+docs/
+scripts/

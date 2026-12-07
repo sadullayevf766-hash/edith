@@ -1,0 +1,31 @@
+# Render Blueprint — Edith (CH-1). Batafsil qo'llanma: docs/RENDER.md
+# Worker: bot Telegram'dan long polling bilan oladi — HTTP port va health check kerak emas.
+# Workerda bepul reja yo'q (taxmin, Render narxlari bo'yicha; panelda tekshiring): starter ≈ $7/oy, 512 MB, 0,5 CPU.
+# Sirlar bu yerda yo'q: qiymatlar Render panelida kiritiladi (sync: false). Instagram cookie — Secret File «instagram.txt».
+services:
+  - type: worker
+    name: edith
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    region: frankfurt
+    autoDeploy: false
+    # Doimiy disk (≈ $0,25/oy, 1 GB) — holat.json (kanal, qoralamalar, suhbat) deploy va qayta ishga tushishda saqlanadi.
+    # Disk bilan Render eski nusxani to'xtatib, keyin yangisini yoqadi — ikki nusxa bir vaqtda polling qilmaydi (409 yo'q).
+    # Disk kerak bo'lmasa — shu 4 qatorni o'chiring va KANAL_ID ni panelda albatta kiriting (docs/RENDER.md, 2-variant).
+    disk:
+      name: edith-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: EDITH_TOKEN
+        sync: false
+      - key: EGASI_ID
+        sync: false
+      - key: KANAL_ID
+        sync: false
+      - key: CLAUDE_CODE_OAUTH_TOKEN
+        sync: false
+      # Ixtiyoriy: model (opus, sonnet) — bo'sh qolsa obuna sukuti
+      - key: CLAUDE_MODEL
+        sync: false
