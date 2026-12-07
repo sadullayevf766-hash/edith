@@ -2,12 +2,12 @@
 
 | ID | Nima chala | Qayerdan | Kim / qaysi faza yopadi | Holat |
 |---|---|---|---|---|
-| CH-1 | Render deploy: fayllar tayyor (F6, F7 bepul web); qolgani — Render'da qiymatlar va cookie (egasi), deploy, jonli o'lchov (reels vaqti, xotira) | F0 · egasi qarori 1, 7, 8 | egasi ruxsati bilan | ochiq · egasi |
+| CH-1 | Render deploy: fayllar tayyor (F6, F7 bepul web); Render'da ishga tushdi (`edith-bqif.onrender.com/health` ok); qolgani — jonli oqim havola → ✅ → kanal, reels vaqti va xotira | F0 · egasi qarori 1, 7, 8 | egasi ruxsati bilan | ochiq · egasi |
 | CH-2 | Claude CLI kirishi eskirgan; `.env` ga token o'rniga brauzer kodi qo'yilgan (`401 Invalid bearer token`) | F0, F1 · o'lchov | egasi | yopildi F3 (jonli tahlil 35 s) |
 | CH-3 | Instagram kirishsiz bloklaydi (`NotFoundError`) — cookies.txt kerak | F0 · o'lchov | egasi | yopildi F1 (Yukla Bot cookie) |
 | CH-4 | Faza-2 jonli sinov qolgani: rasm post, karusel kanalga, story, ✏️ tahrir, savol-javob, rasm/fayl tahlili (reels → kanal — o'tdi F5) | F0 | egasi bilan | ochiq |
 | CH-5 | Reels ovozini matnga aylantirish yo'q — tahlil faqat kadr va caption bo'yicha | F0 | taklif, egasi qarori | ochiq · egasi |
 | CH-6 | 50 MB dan katta video yuborilmaydi (Bot API chegarasi) — siqish yo'q | F0 | taklif | ochiq |
 | CH-8 | Beqaror test (noma'lum) — 2 marta birinchi yurishda yiqildi, jurnal saqlanmagan | F3, F4 | yiqilsa — jurnal bilan aniqlash | ochiq |
-| CH-9 | Docker obrazi lokal yig'ilmagan — bu kompyuterda Docker yo'q; vositalar tekshiruvi Dockerfile ichida (biri yo'q bo'lsa build yiqiladi) | F6 | birinchi Render build jurnali | ochiq |
+| CH-9 | Docker obrazi lokal yig'ilmagan — bu kompyuterda Docker yo'q; vositalar tekshiruvi Dockerfile ichida (biri yo'q bo'lsa build yiqiladi) | F6 | birinchi Render build jurnali | yopildi — Render build o'tdi, jurnalda gallery-dl 1.32.22, ffmpeg/ffprobe 5.1.9 (2026-12-07) |
 | CH-7 | Qamrov 100% va mutatsiya katalogi darvozalar uchun avtomat emas (4 ta qo'lda mutatsiya — ushlandi) | F0 · standart 10-bo'lim | C1 | ochiq |

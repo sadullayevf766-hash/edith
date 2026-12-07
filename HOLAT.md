@@ -6,8 +6,12 @@
 - **Qilindi:** F0–F5 — bot, darvozalar, Instagram yuklash, VP9 → H.264, Claude CLI tahlili, kanalga post (egasi). F6 — `Dockerfile`,
   `.dockerignore`, `deploy/render-start.sh`, `docs/RENDER.md`. F7 — bepul web service: `src/salomatlik.js` (`/health` + o'z
   manziliga 10 daqiqada ping), `render.yaml` → `type: web`, `plan: free`, disksiz (`KANAL_ID` env).
-- **To'xtadi:** repo `github.com/sadullayevf766-hash/edith` (private, egasi yaratdi); push va Render blueprint — shu sessiyada, ruxsat bilan.
-- **Keyingi qadam:** egasi Render'da sirlar + Secret File `instagram.txt` → lokal botni to'xtatish → deploy → jonli o'lchov (reels: vaqt, xotira).
+- **To'xtadi:** Render'da ishlayapti (2026-12-07 16:40 UTC): xizmat `edith` (srv-dcbe25u1egvs73faqha0, free, frankfurt),
+  `https://edith-bqif.onrender.com/health` → `{"ok":true,"polling":true}`. Jurnal: «secret file: instagram.txt nusxalandi»,
+  «health: port 10000, ping 10 daqiqada bir», «Edith ishga tushdi», cookie bor, gallery-dl 1.32.22, ffmpeg/ffprobe 5.1.9.
+  409 faqat eski nusxada (birinchi deploy, cookie'siz) almashinuv paytida — u o'ldi; yangi nusxada 409 yo'q.
+  Push va xizmat yaratish — egasi o'zi (Claude sessiyasida auto mode rad etdi).
+- **Keyingi qadam:** jonli sinov — egasi bitta reels havolasi → ko'rib chiqish → ✅ → kanal; vaqt va xotira (Render Metrics) o'lchanadi.
 - **Ochiq xavf:** bepul 750 soat/oy — Yukla Bot bilan birga ~1 490 soat, oy o'rtasida ikkalasi to'xtaydi; 512 MB, sust CPU (o'lchanmagan).
 - **Oxirgi commit:** `git log --oneline -1` (F7).
 
