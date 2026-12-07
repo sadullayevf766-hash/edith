@@ -1,6 +1,13 @@
 # Holat
-> **2026-12-07 kech** · F3: Claude tahlili jonli ishladi (35 s), kanal ulandi; yakuniy sinov — egasi botni qayta ishga tushirib,
-> havola yuborib, «✅ Kanalga» bosadi (CH-4). Varaqa — `CLAUDE.md`.
+> **2026-12-07 kech** · Edith ishlaydi: havola → yuklash → video → Claude tahlili → ✅ → kanal (egasi tasdiqladi, reels kanalga chiqdi).
+> Keyingi katta ish — Render deploy (CH-1). Varaqa — `CLAUDE.md`.
+
+## Topshiriq (yangi sessiya uchun)
+- **Qilindi:** F0–F4 — bot, darvozalar, Instagram yuklash (cookie Yukla Bot'dan), VP9 → H.264, Claude CLI tahlili, kanal ulandi.
+- **To'xtadi:** egasi reels `DgmIOCLsYWC` ni kanalga joyladi (xabar 317, 15:20 UTC); bot egasi terminalida `pnpm start` bilan ishlaydi.
+- **Keyingi qadam:** CH-4 qolganlari (rasm post, karusel kanalga, story, ✏️ tahrir, savol-javob) egasi bilan; keyin CH-1 Render.
+- **Ochiq xavf:** Claude buyruqlari sandbox'da — tizimga o'rnatish faqat egasi terminalida; bitta Instagram cookie ikki botda.
+- **Oxirgi commit:** `git log --oneline -1` (F5).
 
 ## Hozir
 - Bot (`src/`): Instagram havolasi → gallery-dl bilan yuklash (rasm, video, karusel, reels, story) → videodan kadrlar (ffmpeg) →
@@ -16,13 +23,15 @@
   Keyin: token `.env` ga ichida bo'sh joy bilan tushgan (terminal ikki qatorga bo'lgan) — bo'sh joy olib tashlandi, shakl ok.
   Jonli tahlil (reels `De-RxvXoqPW`, 4 kadr + caption): 35,0 s — sarlavha, xulosa, 4 band, 6 teg, ishonch «o'rta», eslatma bor.
 - Kanal «Fayzulla | AI Producer» — forward orqali ulandi (`data/holat.json` → kanalId -100…).
+- Egasi sinovi (F5): reels `DgmIOCLsYWC` → ko'rib chiqish → ✅ → kanalga chiqdi (egasi: «Ha, kanalga chiqdi»; `data/holat.json`:
+  joylangan, xabar 317, qoralama 0, ish papkalari 0 — tozalangan).
 - Egasi sinovi (F4): 2 havola → «gallery-dl o'rnatilmagan» — gallery-dl faqat sandbox'ga o'rnatilgan edi; egasi terminalida
   `pip install --user gallery-dl` → `1.32.22`, qayta tekshiruv «gallery-dl BOR». Ishga tushishda muhit tekshiruvi qo'shildi.
 - Jonli: `node src/index.js` → «Edith ishga tushdi: @EdithResearcherAssistantBot» (Telegram'ga ulandi). Kadr ajratish haqiqiy ffmpeg bilan — 4 kadr.
 
 ## Keyingi
-1. Egasi: botni qayta ishga tushirish (Ctrl+C, `pnpm start`) — eski jarayonda eski token qolgan.
-2. Jonli sinov (Faza-2): havola → ko'rib chiqish → «✅ Kanalga»; rasm post, karusel, reels; savol-javob (CH-4).
+1. Qolgan jonli sinovlar (CH-4): rasm post, karusel kanalga, story, «✏️ Matn» tahriri, oddiy savol-javob, rasm/fayl tahlili.
+2. Bot qayta ishga tushganda muhit tekshiruvi qatorlari chiqishini ko'rish (gallery-dl, ffmpeg, ffprobe).
 3. Render deploy (Docker: Node + Python/gallery-dl + ffmpeg + Claude CLI) — ruxsat bilan (CH-1).
 
 ## Qarorlar
