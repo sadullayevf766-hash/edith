@@ -14,3 +14,4 @@
 | 2026-12-07 | Bot testi 6 yurishdan 1 tasida yiqildi | belgilangan kutish (80–120 ms) band kompyuterda yetmaydi | navbatdagi ish — shart bilan kutiladi (`kutShart`, 5 s chegara) |
 | 2026-12-07 | To'g'ri token ham «noto'g'ri shaklda» chiqdi | terminal tokenni ikki qatorga bo'lgan — nusxada ichida bo'sh joy | `envYukla` tokendagi bo'sh joyni o'zi olib tashlaydi |
 | 2026-12-07 | Tahlil bandi so'z o'rtasida uzildi («…, N») | 200 belgida qattiq kesilgan | so'z chegarasida kesib «…» qo'yiladi, band chegarasi 260 |
+| 2026-12-07 | Botda «gallery-dl o'rnatilmagan», mening sinovlarimda esa bor edi | Claude buyruqlari sandbox'da: loyihadan tashqariga (`AppDataRoaming`) o'rnatish faqat sandbox ko'rinishiga tushgan; egasi terminalida `No module named gallery_dl` | tizimga o'rnatish — egasining terminalida (run_in_terminal); bot ishga tushishda dasturlarni tekshiradi (`src/muhit.js`) |

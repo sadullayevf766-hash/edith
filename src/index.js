@@ -4,6 +4,7 @@ import path from 'node:path';
 import { envYukla, sozlamaOl, claudeTokenHolati } from './sozlama.js';
 import { Ombor } from './ombor.js';
 import { botYarat } from './bot.js';
+import { muhitniTekshir } from './muhit.js';
 
 envYukla();
 const s = sozlamaOl();
@@ -32,5 +33,8 @@ await bot.start({
     const th = claudeTokenHolati();
     if (th === 'shakl-xato') console.log("  ⚠️ CLAUDE_CODE_OAUTH_TOKEN noto'g'ri shaklda — sk-ant-oat01-… bo'lishi kerak (claude setup-token oxirida chiqadi)");
     if (th === 'yoq') console.log("  claude tokeni: .env da yo'q — kompyuterdagi claude kirishi ishlatiladi");
+    muhitniTekshir(s).then((r) => {
+      for (const d of r) console.log(d.bor ? `  ${d.nom}: ${d.versiya}` : `  ⚠️ ${d.nom} TOPILMADI — o'rnatish: ${d.maslahat}`);
+    });
   },
 });

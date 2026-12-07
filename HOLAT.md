@@ -16,6 +16,8 @@
   Keyin: token `.env` ga ichida bo'sh joy bilan tushgan (terminal ikki qatorga bo'lgan) — bo'sh joy olib tashlandi, shakl ok.
   Jonli tahlil (reels `De-RxvXoqPW`, 4 kadr + caption): 35,0 s — sarlavha, xulosa, 4 band, 6 teg, ishonch «o'rta», eslatma bor.
 - Kanal «Fayzulla | AI Producer» — forward orqali ulandi (`data/holat.json` → kanalId -100…).
+- Egasi sinovi (F4): 2 havola → «gallery-dl o'rnatilmagan» — gallery-dl faqat sandbox'ga o'rnatilgan edi; egasi terminalida
+  `pip install --user gallery-dl` → `1.32.22`, qayta tekshiruv «gallery-dl BOR». Ishga tushishda muhit tekshiruvi qo'shildi.
 - Jonli: `node src/index.js` → «Edith ishga tushdi: @EdithResearcherAssistantBot» (Telegram'ga ulandi). Kadr ajratish haqiqiy ffmpeg bilan — 4 kadr.
 
 ## Keyingi

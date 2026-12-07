@@ -273,3 +273,16 @@ test('sozlama: .env o\'qiladi, mavjud qiymat ustidan yozilmaydi; token majburiy'
   assert.equal(claudeTokenHolati({ CLAUDE_CODE_OAUTH_TOKEN: 'brauzer-kodi-namuna#holat' }), 'shakl-xato');
   assert.equal(claudeTokenHolati({ CLAUDE_CODE_OAUTH_TOKEN: ' sk-ant-oat01-' + 'a'.repeat(90) + ' ' }), 'ok');
 });
+
+test('muhit: dasturlar borligi tekshiriladi, yo\'g\'iga maslahat beriladi', async () => {
+  const { muhitniTekshir } = await import('../src/muhit.js');
+  const tushir = async (dastur, arg) => {
+    if (arg.includes('gallery_dl')) return { kod: 1, stdout: '', stderr: 'No module named gallery_dl' };
+    if (dastur === 'ffprobe') throw new Error('ENOENT');
+    return { kod: 0, stdout: 'ffmpeg version 8.1\nqolgan', stderr: '' };
+  };
+  const r = await muhitniTekshir({ python: 'py.exe' }, { tushir });
+  assert.deepEqual(r.map((d) => [d.nom, d.bor]), [['gallery-dl', false], ['ffmpeg', true], ['ffprobe', false]]);
+  assert.match(r[0].maslahat, /py\.exe" -m pip install --user gallery-dl/);
+  assert.equal(r[1].versiya, 'ffmpeg version 8.1');
+});

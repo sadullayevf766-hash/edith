@@ -8,4 +8,5 @@
 | CH-4 | Faza-2 jonli sinov: Claude tahlili, rasm post, story, kanalga post, tahrirlash, suhbat (yuklash+video+Telegram — o'tdi F1) | F0 | CH-2 dan keyin | ochiq |
 | CH-5 | Reels ovozini matnga aylantirish yo'q — tahlil faqat kadr va caption bo'yicha | F0 | taklif, egasi qarori | ochiq · egasi |
 | CH-6 | 50 MB dan katta video yuborilmaydi (Bot API chegarasi) — siqish yo'q | F0 | taklif | ochiq |
+| CH-8 | Beqaror test (noma'lum) — 2 marta birinchi yurishda yiqildi, jurnal saqlanmagan | F3, F4 | yiqilsa — jurnal bilan aniqlash | ochiq |
 | CH-7 | Qamrov 100% va mutatsiya katalogi darvozalar uchun avtomat emas (4 ta qo'lda mutatsiya — ushlandi) | F0 · standart 10-bo'lim | C1 | ochiq |
