@@ -72,5 +72,8 @@ export function sozlamaOl(env = process.env) {
     claudeModel: env.CLAUDE_MODEL || null,
     claudeVaqt: Number(env.CLAUDE_VAQT_SONIYA || 600) * 1000,
     yuklashVaqt: Number(env.YUKLASH_VAQT_SONIYA || 300) * 1000,
+    // Render web service PORT beradi → /health ochiladi; ping — o'z tashqi manziliga (bepul reja uxlab qolmasin)
+    port: env.PORT ? Number(env.PORT) : null,
+    pingManzil: env.KEEPALIVE_URL === '0' ? null : env.KEEPALIVE_URL || env.RENDER_EXTERNAL_URL || null,
   };
 }

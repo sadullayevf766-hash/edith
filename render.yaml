@@ -1,22 +1,19 @@
 # Render Blueprint — Edith (CH-1). Batafsil qo'llanma: docs/RENDER.md
-# Worker: bot Telegram'dan long polling bilan oladi — HTTP port va health check kerak emas.
-# Workerda bepul reja yo'q (taxmin, Render narxlari bo'yicha; panelda tekshiring): starter ≈ $7/oy, 512 MB, 0,5 CPU.
-# Sirlar bu yerda yo'q: qiymatlar Render panelida kiritiladi (sync: false). Instagram cookie — Secret File «instagram.txt».
+# Bepul sinov (egasi, 2026-12-07: «bepul holatda ham ishlasa shunda davom etamiz»): workerda bepul reja yo'q, shuning uchun
+# web service. Bot long polling bilan ishlaydi; port faqat /health uchun (src/salomatlik.js). Bepul xizmat 15 daqiqa kiruvchi
+# so'rovsiz uxlaydi — bot RENDER_EXTERNAL_URL/health ga 10 daqiqada bir so'rov yuboradi (Yukla Bot'dagi usul).
+# Bepulda disk yo'q: /data har qayta ishga tushishda tozalanadi — kanal KANAL_ID dan olinadi.
+# Pullik variant (worker starter + disk) — docs/RENDER.md, «Pullik variant».
+# Sirlar bu yerda yo'q: qiymatlar Render panelida (sync: false). Instagram cookie — Secret File «instagram.txt».
 services:
-  - type: worker
+  - type: web
     name: edith
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: free
     region: frankfurt
+    healthCheckPath: /health
     autoDeploy: false
-    # Doimiy disk (≈ $0,25/oy, 1 GB) — holat.json (kanal, qoralamalar, suhbat) deploy va qayta ishga tushishda saqlanadi.
-    # Disk bilan Render eski nusxani to'xtatib, keyin yangisini yoqadi — ikki nusxa bir vaqtda polling qilmaydi (409 yo'q).
-    # Disk kerak bo'lmasa — shu 4 qatorni o'chiring va KANAL_ID ni panelda albatta kiriting (docs/RENDER.md, 2-variant).
-    disk:
-      name: edith-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: EDITH_TOKEN
         sync: false
@@ -25,7 +22,4 @@ services:
       - key: KANAL_ID
         sync: false
       - key: CLAUDE_CODE_OAUTH_TOKEN
-        sync: false
-      # Ixtiyoriy: model (opus, sonnet) — bo'sh qolsa obuna sukuti
-      - key: CLAUDE_MODEL
         sync: false

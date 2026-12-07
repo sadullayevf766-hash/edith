@@ -1,14 +1,15 @@
 # Holat
 > **2026-12-07 kech** · Edith ishlaydi: havola → yuklash → video → Claude tahlili → ✅ → kanal (egasi tasdiqladi, reels kanalga chiqdi).
-> F6: Render fayllari tayyor (Faza-1) — deploy egasi tanlovi va ruxsatini kutadi (CH-1). Varaqa — `CLAUDE.md`.
+> F7: Render bepul sinovga tayyor (Faza-1) — push, blueprint, egasi sirlarni kiritadi (CH-1). Varaqa — `CLAUDE.md`.
 
 ## Topshiriq (yangi sessiya uchun)
 - **Qilindi:** F0–F5 — bot, darvozalar, Instagram yuklash, VP9 → H.264, Claude CLI tahlili, kanalga post (egasi). F6 — `Dockerfile`,
-  `.dockerignore`, `deploy/render-start.sh`, `render.yaml` (worker, starter, 1 GB disk `/data`), `docs/RENDER.md` (egasi uchun).
-- **To'xtadi:** fayllar commitlangan, push va Render'da hech narsa qilinmagan. Docker bu kompyuterda yo'q — obraz yig'ilmagan (CH-9).
-- **Keyingi qadam:** egasi disk variantini tanlaydi → push (ruxsat bilan) → `docs/RENDER.md` 3–6-qadamlar → lokal botni to'xtatish → jonli sinov.
-- **Ochiq xavf:** starter 512 MB — uzun video + Claude birga xotiraga sig'maslik ehtimoli (taxmin, o'lchanmagan); bitta token — bitta nusxa (409).
-- **Oxirgi commit:** `git log --oneline -1` (F6).
+  `.dockerignore`, `deploy/render-start.sh`, `docs/RENDER.md`. F7 — bepul web service: `src/salomatlik.js` (`/health` + o'z
+  manziliga 10 daqiqada ping), `render.yaml` → `type: web`, `plan: free`, disksiz (`KANAL_ID` env).
+- **To'xtadi:** repo `github.com/sadullayevf766-hash/edith` (private, egasi yaratdi); push va Render blueprint — shu sessiyada, ruxsat bilan.
+- **Keyingi qadam:** egasi Render'da sirlar + Secret File `instagram.txt` → lokal botni to'xtatish → deploy → jonli o'lchov (reels: vaqt, xotira).
+- **Ochiq xavf:** bepul 750 soat/oy — Yukla Bot bilan birga ~1 490 soat, oy o'rtasida ikkalasi to'xtaydi; 512 MB, sust CPU (o'lchanmagan).
+- **Oxirgi commit:** `git log --oneline -1` (F7).
 
 ## Hozir
 - Bot (`src/`): Instagram havolasi → gallery-dl bilan yuklash (rasm, video, karusel, reels, story) → videodan kadrlar (ffmpeg) →
@@ -33,7 +34,7 @@
 ## Keyingi
 1. Qolgan jonli sinovlar (CH-4): rasm post, karusel kanalga, story, «✏️ Matn» tahriri, oddiy savol-javob, rasm/fayl tahlili.
 2. Bot qayta ishga tushganda muhit tekshiruvi qatorlari chiqishini ko'rish (gallery-dl, ffmpeg, ffprobe).
-3. Render deploy — fayllar tayyor (F6); egasi: disk tanlovi, push ruxsati, Render panelida `docs/RENDER.md` bo'yicha (CH-1, CH-9).
+3. Render bepul sinov — jonli o'lchov; ishlasa davom, bo'lmasa pullik worker + disk (CH-1, CH-9).
 
 ## Qarorlar
 1. 2026-12-07 — egasi: «avval noutbukda, tayyor bo'lganda Render» → lokal, keyin CH-1.
@@ -42,11 +43,12 @@
 4. 2026-12-07 — egasi: media + manba + qisqa o'zbekcha xulosa va qo'shimchalar; har qanday tur (rasm, karusel, reels).
 5. 2026-12-07 — egasi: botdan faqat egasi foydalanadi → `EGASI_ID` filtri.
 6. 2026-12-07 — egasi: «Yukla Bot loyihasidan olsang bo'ladi» → `D:/yukla bot/cookies.txt` → `cookies/instagram.txt` (nusxa, md5 teng).
+7. 2026-12-07 — egasi: «GitHub repo ochib, push qil. Deploy ham qil» → private repo, bitta push va bitta deploy.
+8. 2026-12-07 — egasi: «Render sinab ko'raylik. Agar bepul holatda ham ishlasa shunda davom etamiz» → bepul web service (F7).
 
 ## Ochiq savollar (egasiga)
 1. Reels ovozini matnga aylantirish (lokal Whisper, internetga yubormasdan) qo'shilsinmi? Tavsiya: ha, keyingi fazada (CH-5).
-2. Render: disk bilan (≈ $7,25/oy, holat saqlanadi, 409 yo'q) yoki disksiz (≈ $7/oy, faqat `KANAL_ID`)? Tavsiya: disk bilan —
-   `render.yaml` shunday yozilgan. Narxlar taxmin (render.com bu muhitdan ochilmadi) — Render panelida tekshiriladi.
+2. Bepul sinovdan keyin: pullik worker + disk (≈ $7,25/oy, taxmin) ga o'tilsinmi? Tavsiya: jonli o'lchovdan keyin hal qilish.
 
 ## Ochiq xavflar
 - Avval suhbatga yozilgan bot tokeni almashtirildi (egasi tasdiqladi). Yangi token faqat `.env` da.

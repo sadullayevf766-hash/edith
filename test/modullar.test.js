@@ -269,6 +269,13 @@ test('sozlama: .env o\'qiladi, mavjud qiymat ustidan yozilmaydi; token majburiy'
   const s = sozlamaOl({ EDITH_TOKEN: 't', EGASI_ID: '42', PYTHON: 'p', CLAUDE_BIN: 'c', INSTAGRAM_COOKIES: 'k.txt' });
   assert.deepEqual([s.egasiId, s.python, s.claude, path.basename(s.cookies)], [42, 'p', 'c', 'k.txt']);
   assert.equal(sozlamaOl({ EDITH_TOKEN: 't' }).egasiId, null);
+  // Render: PORT bo'lsa /health; ping manzili — KEEPALIVE_URL, bo'lmasa RENDER_EXTERNAL_URL; KEEPALIVE_URL=0 — o'chiq
+  const lokal = sozlamaOl({ EDITH_TOKEN: 't' });
+  assert.deepEqual([lokal.port, lokal.pingManzil], [null, null]);
+  const r = sozlamaOl({ EDITH_TOKEN: 't', PORT: '10000', RENDER_EXTERNAL_URL: 'https://edith.onrender.com' });
+  assert.deepEqual([r.port, r.pingManzil], [10000, 'https://edith.onrender.com']);
+  assert.equal(sozlamaOl({ EDITH_TOKEN: 't', RENDER_EXTERNAL_URL: 'https://a', KEEPALIVE_URL: 'https://b' }).pingManzil, 'https://b');
+  assert.equal(sozlamaOl({ EDITH_TOKEN: 't', RENDER_EXTERNAL_URL: 'https://a', KEEPALIVE_URL: '0' }).pingManzil, null);
   assert.equal(claudeTokenHolati({}), 'yoq');
   assert.equal(claudeTokenHolati({ CLAUDE_CODE_OAUTH_TOKEN: 'brauzer-kodi-namuna#holat' }), 'shakl-xato');
   assert.equal(claudeTokenHolati({ CLAUDE_CODE_OAUTH_TOKEN: ' sk-ant-oat01-' + 'a'.repeat(90) + ' ' }), 'ok');

@@ -12,4 +12,5 @@
 | Claude tahlili | qurilgan | Faza-2 (reels, 35 s) | jonli skript + kanal posti | — |
 | Bot ishga tushishi | qurilgan | Faza-2 (Telegram'ga ulandi) | `node src/index.js` | — |
 | Darvozalar | qurilgan | Faza-1 | `test/darvoza.test.js` (haqiqiy git repo, hooklar) | qamrov/mutatsiya — CH-7 |
-| Deploy (Render) | yarim — `Dockerfile`, `render.yaml`, `docs/RENDER.md` (F6) | Faza-1 | start skripti sinovi, `pnpm install --prod` toza papkada; obraz yig'ilmagan (Docker yo'q) | CH-1, CH-9 |
+| Deploy (Render, bepul web) | yarim — `Dockerfile`, `render.yaml`, `docs/RENDER.md` (F6, F7) | Faza-1 | start skripti sinovi, `pnpm install --prod` toza papkada; obraz yig'ilmagan (Docker yo'q) | CH-1, CH-9 |
+| `/health` va ping (bepul uyg'oq) | qurilgan | Faza-1 | `test/salomatlik.test.js` (haqiqiy HTTP server, soxta fetch) | jonli Render'da — CH-1 |

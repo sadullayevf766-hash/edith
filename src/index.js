@@ -5,6 +5,7 @@ import { envYukla, sozlamaOl, claudeTokenHolati } from './sozlama.js';
 import { Ombor } from './ombor.js';
 import { botYarat } from './bot.js';
 import { muhitniTekshir } from './muhit.js';
+import { salomatlikniBoshla } from './salomatlik.js';
 
 envYukla();
 const s = sozlamaOl();
@@ -14,9 +15,13 @@ const bot = botYarat(s, ombor);
 bot.eskilarniTozala();
 setInterval(() => bot.eskilarniTozala(), 6 * 3600 * 1000).unref();
 
+const salomatlik = s.port
+  ? await salomatlikniBoshla({ port: s.port, pingManzil: s.pingManzil, holat: () => ({ polling: bot.isRunning() }) })
+  : null;
+
 const toxta = () => {
   console.log('Edith to\'xtatilmoqda…');
-  bot.stop().finally(() => process.exit(0));
+  Promise.allSettled([bot.stop(), salomatlik?.yop()]).finally(() => process.exit(0));
 };
 process.once('SIGINT', toxta);
 process.once('SIGTERM', toxta);

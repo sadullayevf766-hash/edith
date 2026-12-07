@@ -2,7 +2,7 @@
 
 | ID | Nima chala | Qayerdan | Kim / qaysi faza yopadi | Holat |
 |---|---|---|---|---|
-| CH-1 | Render deploy: fayllar tayyor (F6 — `Dockerfile`, `render.yaml`, `docs/RENDER.md`); qolgani — disk tanlovi, push, Render'da blueprint, qiymatlar va cookie, jonli sinov | F0 · egasi qarori 1 | egasi ruxsati bilan | ochiq · egasi |
+| CH-1 | Render deploy: fayllar tayyor (F6, F7 bepul web); qolgani — Render'da qiymatlar va cookie (egasi), deploy, jonli o'lchov (reels vaqti, xotira) | F0 · egasi qarori 1, 7, 8 | egasi ruxsati bilan | ochiq · egasi |
 | CH-2 | Claude CLI kirishi eskirgan; `.env` ga token o'rniga brauzer kodi qo'yilgan (`401 Invalid bearer token`) | F0, F1 · o'lchov | egasi | yopildi F3 (jonli tahlil 35 s) |
 | CH-3 | Instagram kirishsiz bloklaydi (`NotFoundError`) — cookies.txt kerak | F0 · o'lchov | egasi | yopildi F1 (Yukla Bot cookie) |
 | CH-4 | Faza-2 jonli sinov qolgani: rasm post, karusel kanalga, story, ✏️ tahrir, savol-javob, rasm/fayl tahlili (reels → kanal — o'tdi F5) | F0 | egasi bilan | ochiq |

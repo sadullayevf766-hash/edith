@@ -3,16 +3,21 @@
 > Bot kompyuteringiz o'chiq bo'lsa ham ishlashi uchun Render serverida yuradi. Fayllar tayyor: `Dockerfile`, `render.yaml`,
 > `deploy/render-start.sh`. Quyidagi ishlar Render saytida, sizning hisobingizda qilinadi.
 
-## 0. Avval tanlang: disk kerakmi?
+## 0. Hozir — bepul sinov
 
-| Variant | Oyiga (taxmin) | Nima saqlanadi | Kamchiligi |
-|---|---|---|---|
-| **1. Disk bilan (tavsiya)** | ≈ $7 + $0,25 | kanal, kutilayotgan qoralamalar, suhbat davomi — qayta ishga tushganda ham | deploy paytida bot ~1 daqiqa o'chadi |
-| 2. Disksiz | ≈ $7 | faqat `KANAL_ID` (panelda yozilgani) | har deployda qoralamalar va suhbat davomi o'chadi; deploy paytida ikki nusxa bir lahza ustma-ust tushib, jurnalda `409` chiqishi mumkin (o'zi o'tadi) |
+`render.yaml` hozir **bepul** variantda (egasi, 2026-12-07: «bepul holatda ham ishlasa shunda davom etamiz»):
 
-Narxlar — Render «Starter» worker (512 MB xotira) va 1 GB disk; aniq narxni Render to'lov sahifasida ko'ring.
-Bepul variant yo'q: Render bepul rejasi faqat sayt (web) uchun, u 15 daqiqada uxlab qoladi — bot uchun yaramaydi.
-2-variantni tanlasangiz — `render.yaml` dagi `disk:` bo'limini (4 qator) o'chirish kerak, Claude'ga ayting.
+- Bepul xizmat 15 daqiqa hech kim kirmasa uxlab qoladi. Edith o'z manziliga 10 daqiqada bir «salom» yuboradi — uxlamaydi
+  (Yukla Bot'da shu usul ishlayapti).
+- **Bepul soat chegarasi:** Render bitta hisobga oyiga 750 bepul soat beradi. Yukla Bot ham bepul va doim uyg'oq (~744 soat).
+  Ikkalasi birga ~1 490 soat — oy o'rtasida Render **ikkala** botni ham oy oxirigacha to'xtatadi. Sinov uchun yetadi, doimiy
+  ishlash uchun — pullik variant (pastda).
+- Xotira 512 MB, protsessor juda sust: video o'girish va Claude javobi kompyuterdagidan ancha sekin bo'ladi.
+- Disk yo'q: har qayta ishga tushishda kutilayotgan qoralamalar, suhbat davomi va «joylangan» ro'yxati o'chadi. Kanal
+  `KANAL_ID` dan olinadi, shuning uchun uni albatta kiriting.
+
+**Pullik variant (keyin, kerak bo'lsa):** Background Worker «Starter» ≈ $7/oy + 1 GB disk ≈ $0,25/oy — uxlamaydi, holat
+saqlanadi, Yukla Bot soatlarini yemaydi. Narxlar taxmin — Render to'lov sahifasida ko'ring. O'tish kerak bo'lsa Claude'ga ayting.
 
 ## 1. Kerakli narsalarni tayyorlab qo'ying
 
@@ -26,20 +31,24 @@ Bularni hech kimga yubormang va chatga yozmang — faqat Render paneliga qo'yasi
 
 ## 2. Kodni GitHub'ga chiqarish
 
-Render kodni GitHub'dan oladi. Claude'ga «Edith'ni GitHub'ga push qil» deng — u sizdan ruxsat so'rab chiqaradi.
-Repo yopiq (private) bo'lsa — Render'ni GitHub hisobingizga ulash kerak (3-qadamda Render o'zi so'raydi).
+Render kodni GitHub'dan oladi: `github.com/sadullayevf766-hash/edith` (private). Claude ruxsatingiz bilan push qiladi.
+
+Render'da repo ro'yxatida `edith` chiqmasa — Render'ning GitHub ilovasiga shu repo'ga ruxsat berilmagan. Public qilishdan
+xavfsizroq yo'l: [github.com/settings/installations](https://github.com/settings/installations) → **Render** → **Configure** →
+**Repository access** → `edith` ni qo'shing → **Save**. Baribir public qilsangiz — deploy tugagach darrov private'ga qaytaring.
 
 ## 3. Render'da xizmat yaratish
 
 1. [dashboard.render.com](https://dashboard.render.com) → kirish.
 2. **New +** → **Blueprint** → Edith repozitoriyasini tanlang → **Connect**.
-3. Render `render.yaml` ni o'qib, `edith` (Background Worker) ni ko'rsatadi va qiymatlarni so'raydi:
+3. Render `render.yaml` ni o'qib, `edith` (Web Service, Free) ni ko'rsatadi va qiymatlarni so'raydi:
    - `EDITH_TOKEN` — bot tokeni
    - `EGASI_ID` — Telegram ID
-   - `KANAL_ID` — kanal ID (`-100…`)
+   - `KANAL_ID` — kanal ID (`-100…`) — bepulda majburiy
    - `CLAUDE_CODE_OAUTH_TOKEN` — Claude tokeni
-   - `CLAUDE_MODEL` — bo'sh qoldiring
 4. **Apply** — hozircha bosmang, avval 4-qadam.
+
+(Blueprint'ni Claude ham yaratib berishi mumkin — unda Render sizga havola beradi, qiymatlarni o'sha sahifada kiritasiz.)
 
 ## 4. Kompyuterdagi botni to'xtating — muhim
 
@@ -60,6 +69,7 @@ Render → `edith` → **Logs**. Quyidagilar chiqishi kerak:
 
 ```
 secret file: instagram.txt nusxalandi
+health: port 10000 (/health), ping 10 daqiqada bir
 Edith ishga tushdi: @EdithResearcherAssistantBot
   instagram cookie: bor
   gallery-dl: 1.32.22
@@ -74,7 +84,9 @@ Keyin botga bitta Instagram havolasini yuboring → ko'rib chiqish keladi → «
 | `409 Conflict` | boshqa nusxa ishlayapti | kompyuterdagi botni to'xtating (4-qadam) |
 | `secret file yo'q` | cookie qo'shilmagan | 5-qadam |
 | `⚠️ CLAUDE_CODE_OAUTH_TOKEN noto'g'ri shaklda` | token xato ko'chirilgan | Environment → qiymatni qayta qo'ying |
-| `Out of memory` / qayta-qayta ishga tushish | 512 MB yetmadi (uzun video + Claude birga) | Settings → Instance Type → Standard (≈ $25/oy) |
+| `health: ping yiqildi` | o'ziga «salom» yetmadi — 15 daqiqadan keyin uxlashi mumkin | bir martalik bo'lsa — kutiladi; takrorlansa Claude'ga ayting |
+| `Out of memory` / qayta-qayta ishga tushish | 512 MB yetmadi (uzun video + Claude birga) | pullik reja (0-bo'lim) |
+| Xizmat «Suspended», sabab — free hours | oylik 750 bepul soat tugadi (Yukla Bot bilan birga) | oy boshida o'zi qaytadi yoki pullik reja |
 
 ## Keyin
 
