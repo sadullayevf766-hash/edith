@@ -1,8 +1,24 @@
 # Holat
 > **2026-12-08** · Edith ishlaydi lokal va Render'da. F8: har postga soha/tur tegi, «Comment LINK» o'rniga haqiqiy havolalar,
 > GitHub repo xavfsizlik tekshiruvi (Faza-1 bot oqimi; repo tekshiruvi jonli CLI bilan o'tdi). Kanal katalogi — `docs/KANAL-KATALOG.md`.
+> F10: repo kartochkasiga namunalar (rasm/GIF/video albomi) va «Sizga kerakmi» bahosi.
 
-## Topshiriq F9 (yangi sessiya uchun)
+## Topshiriq F10 (yangi sessiya uchun)
+- **Egasi:** «nimalar qilishidan namunalarini topib ko'rsatsin — sinab ko'rishga vaqtim yo'q, ba'zan menga kerak emas».
+- **Qilindi:** repo tekshiruvi endi `namunalar` (README/assets/release dagi rasm, GIF, video; demo sayt, YouTube/X — ≤ 4),
+  `sizga` (kerak · ehtimol · shart emas) + sabab va `oxshashi` (kanalda bor skill'lar) qaytaradi. Profil — `src/profil.js`
+  (katalogdan qisqa nusxa, obrazga tushadi). `src/namuna.js` — yuklash faqat bot kodida: https, 443, IP/ichki nom yo'q,
+  DNS javobi ham tekshiriladi, har yo'naltirish qayta tekshiriladi (≤ 4), tur fayl boshidan, ≤ 20 MB (rasm ≤ 10), 30 s.
+  GIF/video → H.264 (`video.js`). Bot: kartochka + namunalar bitta albom, ostida bir qator + «📖 Batafsil · GitHub · ▶️ YouTube/🌐 Demo»;
+  yuklanmasa — kartochkada «Namuna topilmadi / N tasi yuklanmadi»; Telegram albomni rad etsa — kartochka qayta chizilib yolg'iz.
+- **Jonli (lokal, haqiqiy Claude CLI, 2026-12-08):** `alchaincyf/huashu-motion` → 101 s, 9 fayl o'qildi, xavf past, «sizga: shart emas —
+  kanalda bor», o'xshashi huashu-motion, Huashu Art Motion, HyperFrames; 3 GIF (3–4,4 MB) haqiqiy https bilan yuklandi va
+  MP4 ga o'girildi (0,6–0,8 MB, 4,8 s), release sahifasi — tugma. Kartochka PNG ko'zdan kechirildi (ustma-ust yo'q).
+- **Tekshiruv:** `test/namuna.test.js` 13 test; mutatsiya 25/25 ushlandi; `pnpm verify:tez` — commit chiqishida.
+- **Ochiq:** Telegram'da albom jonli ko'rilmagan, Render'da sinalmagan (CH-14); profil ro'yxati qo'lda (CH-15);
+  beqaror test sababi topildi — `Ombor.saqla` Windows `EPERM` (CH-8). Push va deploy — egasi ruxsati bilan, alohida.
+
+## Topshiriq F9 (tarix)
 - **Qilindi:** egasi «ko'p o'qish yoqmaydi» → repo natijasi rasm-kartochka (`src/karta.js`: SVG → PNG, `@resvg/resvg-js`),
   izoh bir qator, «📖 Batafsil» tugmasi to'liq matnni beradi, «GitHub» tugmasi; rasm chizilmasa — avvalgidek matn.
   Claude'dan `karta` (≤ 60 belgilik jumla + 3 band ≤ 40). Dockerfile: `fonts-dejavu-core` (+ build tekshiruvi).
@@ -73,6 +89,8 @@
 5. 2026-12-07 — egasi: botdan faqat egasi foydalanadi → `EGASI_ID` filtri.
 6. 2026-12-07 — egasi: «Yukla Bot loyihasidan olsang bo'ladi» → `D:/yukla bot/cookies.txt` → `cookies/instagram.txt` (nusxa, md5 teng).
 7. 2026-12-07 — egasi: «GitHub repo ochib, push qil. Deploy ham qil» → private repo, bitta push va bitta deploy.
+11. 2026-12-08 — egasi: «nimalar qilishidan namunalarini topib ko'rsatsin; ba'zan u menga kerak bo'lmasligi mumkin»
+   → F10: repo namunalari albomi va «Sizga: kerak / ehtimol / shart emas» + kanaldagi o'xshashi.
 10. 2026-12-08 — egasi: «ko'p yozib yuborayapti, ko'p o'qish yoqmaydi — video, slayd yoki animatsiya qilib tez va oson ko'rinsin»
    → repo natijasi rasm-kartochka + «Batafsil» tugmasi (F9); video — keyin, egasi qarori.
 9. 2026-12-08 — egasi: «yuboradiganimni turiga qarab ishlasin; skill bo'lsa reposini tekshirib, xavfsizligi va foydalanishga

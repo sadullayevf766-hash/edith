@@ -29,6 +29,7 @@
 - **Claude — faqat CLI orqali, obuna bilan** (`claude -p`, `CLAUDE_CODE_OAUTH_TOKEN`); API kalit ishlatilmaydi (egasi qarori 2).
 - **Claude vositalari:** faqat `Read, Glob, Grep, WebSearch, WebFetch`; `Bash/Write/Edit` doim yopiq (`src/claude.js`, test bor).
 - **Repo tekshiruvi** (`src/repo.js`) — faqat `WebFetch, WebSearch`; `Read/Glob/Grep` ham yopiq (begona kod matni — prompt injection). Kod yuklab olinmaydi va ishga tushirilmaydi; bitta postdan ≤ 5 repo.
+- **Repo namunalari** (`src/namuna.js`) — URL begona (repo matnidan): yuklashni faqat bot kodi qiladi — https, ichki IP/DNS yo'q, tur fayl boshidan, ≤ 20 MB, 30 s; fayl hech qachon ishga tushirilmaydi. Egasi profili — `src/profil.js` (katalogdan nusxa).
 - **Soha va tur** — yagona ro'yxat `src/turkum.js` (tahlil, post teglari, `docs/KANAL-KATALOG.md`); yangi soha/tur faqat shu yerga qo'shiladi.
 - **Kanalga hech narsa tasdiqsiz chiqmaydi** — faqat «✅ Kanalga» tugmasi bilan.
 - **Bitta post xatosi navbatni to'xtatmaydi**; tahlil yiqilsa — asl matn bilan qoralama baribir beriladi.

@@ -5,4 +5,4 @@ Hozir yo'q — bittasi topildi va tuzatildi (2026-12-07).
 | Test | Belgisi | Sabab | CH |
 |---|---|---|---|
 | test/bot.test.js (qaysi biri — yozib olinmagan) | 1/6 yurishda `fail 1` | belgilangan `kut(80)` | tuzatildi 2026-12-07: `kutShart`; keyin 3/3 yashil |
-| noma'lum (to'plam ichida 1 ta) | fayl tahriridan keyingi birinchi yurishda `fail 1` — 2 marta; keyin 13/13 yashil | aniqlanmagan (to'liq jurnal saqlanmagan) — keyingi safar `node --test ... > log` saqlanadi | ochiq · CH-8 |
+| `test/bot.test.js` «matnni tahrirlash va bekor qilish» (CH-8 dagi noma'lum test shu bo'lishi mumkin) | to'liq to'plamda `EPERM: operation not permitted, rename '…holat.json.tmp' -> '…holat.json'` (`Ombor.saqla`, `src/ombor.js:26`) | Windows: yangi yozilgan `.tmp` faylni boshqa jarayon (taxmin — antivirus/indekslovchi) ushlab turadi, `renameSync` qayta urinmaydi. 2026-12-08 F10: yakka 3/3 yashil | ochiq · CH-8 (tuzatish: rename EPERM/EBUSY da qisqa qayta urinish) |

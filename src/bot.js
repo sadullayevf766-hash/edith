@@ -12,6 +12,7 @@ import { tahlilQil as tahlilAsl, tahlilniTozala } from './tahlil.js';
 import { sora as soraAsl } from './claude.js';
 import { githubHavolalar, repoTekshir as repoAsl, repoHisoboti, repoQisqaIzoh } from './repo.js';
 import { repoKartaSvg, pngYasa } from './karta.js';
+import { namunalarniTayyorla } from './namuna.js';
 import { postMatni, izohniBol, matnniBol, guruhla, html } from './post.js';
 import { Navbat } from './navbat.js';
 import { claudeTokenHolati } from './sozlama.js';
@@ -101,6 +102,30 @@ export async function mediaYubor(api, chatId, fayllar, matn) {
   return { fileIdlar, birinchi };
 }
 
+/** Namuna sahifasi tugmasining nomi (xizmat bo'yicha). */
+export function tugmaNomi(url) {
+  let xost = '';
+  try {
+    xost = new URL(url).hostname.toLowerCase();
+  } catch {
+    /* noto'g'ri manzil — umumiy nom */
+  }
+  if (/(^|\.)(youtube\.com|youtu\.be)$/.test(xost)) return '▶️ YouTube';
+  if (/(^|\.)(x\.com|twitter\.com)$/.test(xost)) return '▶️ X';
+  if (/(^|\.)vimeo\.com$/.test(xost)) return '▶️ Vimeo';
+  return '🌐 Demo';
+}
+
+/** Yuklangan namuna → albom elementi (video o'lchami va muqovasi bilan). */
+function namunaMedia(f) {
+  if (f.tur !== 'video') return InputMediaBuilder.photo(new InputFile(f.yol));
+  const o = { supports_streaming: true };
+  if (f.eni && f.boyi) Object.assign(o, { width: f.eni, height: f.boyi });
+  if (f.davom) o.duration = f.davom;
+  if (f.muqova) o.thumbnail = new InputFile(f.muqova);
+  return InputMediaBuilder.video(new InputFile(f.yol), o);
+}
+
 function papkaniOchir(papka) {
   try {
     fs.rmSync(papka, { recursive: true, force: true });
@@ -121,7 +146,8 @@ export function botYarat(s, ombor, vositalar = {}) {
   const sora = vositalar.sora || soraAsl;
   const videoTayyorla = vositalar.videoTayyorla || videoAsl;
   const repoTekshir = vositalar.repoTekshir || repoAsl;
-  const kartaYasa = vositalar.kartaYasa || ((n) => pngYasa(repoKartaSvg(n)));
+  const kartaYasa = vositalar.kartaYasa || ((n, o) => pngYasa(repoKartaSvg(n, o)));
+  const namunaOlish = vositalar.namunaOlish; // sinovda soxta fetch; yo'q bo'lsa — xavfsiz https (src/namuna.js)
   const batafsil = new Map(); // hisobotId → to'liq hisobot («📖 Batafsil» tugmasi uchun; qayta ishga tushganda unutiladi)
 
   const bot = new Bot(s.token);
@@ -269,12 +295,26 @@ export function botYarat(s, ombor, vositalar = {}) {
 
   async function reponiIshla(chatId, repo, kontekst) {
     const holat = await bot.api.sendMessage(chatId, `🔒 Repo tekshirilmoqda: ${repo.toliq}…`, { link_preview_options: { is_disabled: true } });
+    const papka = path.join(ishDir, `repo-${crypto.randomBytes(4).toString('hex')}`);
     try {
       const n = await repoTekshir(repo, { claude: s.claude, model: s.claudeModel, vaqt: s.claudeVaqt, ishPapka: repoDir, kontekst });
-      const toliq = repoHisoboti(n);
+      // Namunalar (rasm, GIF, video) — bot kodi yuklaydi, Claude emas; bittasi yiqilsa qolgani davom etadi
+      let nm = { media: [], tugmalar: [], xatolar: [] };
+      if (n.namunalar.length) {
+        await bot.api.editMessageText(chatId, holat.message_id, `🎬 Namunalar yuklanmoqda: ${repo.toliq}…`).catch(() => {});
+        try {
+          nm = await namunalarniTayyorla(n.namunalar, papka, { olish: namunaOlish, videoTayyorla });
+        } catch (e) {
+          nm = { media: [], tugmalar: [], xatolar: [e.message] };
+        }
+        if (nm.xatolar.length) console.error(`[namuna] ${repo.toliq}:`, nm.xatolar.join(' | '));
+      }
+      let toliq = repoHisoboti(n);
+      if (nm.xatolar.length) toliq += `\n\n<i>Yuklab bo'lmagan namunalar: ${nm.xatolar.length} ta.</i>`;
+      const holatOl = (media) => ({ media, xato: nm.xatolar.length + (nm.media.length - media), tugma: nm.tugmalar.length });
       let png;
       try {
-        png = kartaYasa(n);
+        png = kartaYasa(n, { namuna: holatOl(nm.media.length) });
       } catch (e) {
         // Rasm chizilmasa ham natija yo'qolmaydi — to'liq matn bilan
         console.error(`[karta] ${repo.toliq}:`, e.message);
@@ -284,12 +324,31 @@ export function botYarat(s, ombor, vositalar = {}) {
       batafsil.set(hisobotId, toliq);
       if (batafsil.size > 100) batafsil.delete(batafsil.keys().next().value);
       const kb = new InlineKeyboard().text('📖 Batafsil', `rb:${hisobotId}`).url('GitHub', n.havola);
-      await bot.api.sendPhoto(chatId, new InputFile(png, 'repo.png'), { caption: repoQisqaIzoh(n), parse_mode: 'HTML', reply_markup: kb });
+      if (nm.tugmalar.length) kb.row();
+      for (const t of nm.tugmalar.slice(0, 2)) kb.url(tugmaNomi(t.url), t.url);
+      const izoh = repoQisqaIzoh(n);
+      let guruhBordi = false;
+      if (nm.media.length) {
+        // Kartochka + namunalar bitta albomda; albomga tugma qo'yib bo'lmaydi — tugmalar ostidagi bir qatorlik xabarda
+        try {
+          const media = [InputMediaBuilder.photo(new InputFile(png, 'repo.png')), ...nm.media.map(namunaMedia)];
+          await bot.api.sendMediaGroup(chatId, media);
+          await bot.api.sendMessage(chatId, izoh, { parse_mode: 'HTML', reply_markup: kb, link_preview_options: { is_disabled: true } });
+          guruhBordi = true;
+        } catch (e) {
+          // Telegram namunani rad etsa — kartochka yolg'on «pastda» demasin: qayta chiziladi, yolg'iz yuboriladi
+          console.error(`[namuna] ${repo.toliq}: albom yuborilmadi:`, e.description || e.message);
+          png = kartaYasa(n, { namuna: holatOl(0) });
+        }
+      }
+      if (!guruhBordi) await bot.api.sendPhoto(chatId, new InputFile(png, 'repo.png'), { caption: izoh, parse_mode: 'HTML', reply_markup: kb });
       await bot.api.deleteMessage(chatId, holat.message_id).catch(() => {});
     } catch (e) {
       // Bitta repo xatosi qolganlarini to'xtatmaydi
       console.error(`[repo] ${repo.toliq}:`, e.message, e.tafsilot ? String(e.tafsilot).slice(0, 800) : '');
       await bot.api.editMessageText(chatId, holat.message_id, `❌ ${repo.toliq} tekshirilmadi: ${e.message}`).catch(() => {});
+    } finally {
+      papkaniOchir(papka);
     }
   }
 
