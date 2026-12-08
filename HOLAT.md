@@ -8,7 +8,8 @@
   Claude'dan `karta` (≤ 60 belgilik jumla + 3 band ≤ 40). Dockerfile: `fonts-dejavu-core` (+ build tekshiruvi).
 - **Jonli (lokal, haqiqiy Claude):** `alchaincyf/huashu-motion` → 109 s, karta: «Bir jumladan musiqali reklama video yasaydigan
   vosita» + 3 band, PNG 1080×1350 ko'zdan kechirildi.
-- **To'xtadi:** push va deploy — egasi ruxsati bilan (har biri alohida); Render'da kartochka jonli ko'rilmagan (CH-12).
+- **Render (2026-12-08 05:38 UTC):** push 0abc535, deploy dep-dcbpf4brjlhs73c9gm7g → live; build: fonts-dejavu-core 2.37-6,
+  DejaVuSans.ttf tekshiruvi o'tdi, @resvg/resvg-js 2.6.2; 05:38:40 dan keyin 409 yo'q. Kartochka botda jonli ko'rilmagan (CH-12).
 - **Keyingi qadam:** qoralama postini ham qisqartirish/kartochka (egasi qarori), video/animatsiya — taklif (CH-12).
 
 ## Topshiriq F8 (tarix)

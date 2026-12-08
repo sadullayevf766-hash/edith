@@ -13,4 +13,5 @@
 | CH-10 | Soha/tur teglari, topilgan havolalar va postdagi repo tekshiruvi bot orqali jonli sinalmagan (Instagram karusel → ko'rib chiqish → repo hisoboti) | F8 | egasi bilan | ochiq |
 | CH-12 | Kartochka Render'da sinalmagan (obraz Docker'siz yig'ilmaydi; `fonts-dejavu-core` qo'shildi, build tekshiradi); qoralama posti hali matn — kartochka faqat repo uchun; video/animatsiya ko'rinishi — taklif | F9 | egasi bilan jonli; video — egasi qarori | ochiq |
 | CH-11 | Kanaldagi 299 eski postga teg qo'yilmagan (katalog — faqat hujjat); takror to'plamlar (#277–288, #289–296) o'chirilmagan | F8 · katalog | egasi qarori (kanalga yozish) | ochiq · egasi |
+| CH-13 | Deploy almashinuvida ikki nusxa 409 bilan yiqilib qayta turadi (har deployda ~20 s) — 409 da jarayon o'lmasin, qayta urinsin | F7–F9 · Render jurnali | taklif | ochiq |
 | CH-7 | Qamrov 100% va mutatsiya katalogi darvozalar uchun avtomat emas (4 ta qo'lda mutatsiya — ushlandi) | F0 · standart 10-bo'lim | C1 | ochiq |
