@@ -8,7 +8,7 @@
 | CH-4 | Faza-2 jonli sinov qolgani: rasm post, karusel kanalga, story, ✏️ tahrir, savol-javob, rasm/fayl tahlili (reels → kanal — o'tdi F5) | F0 | egasi bilan | ochiq |
 | CH-5 | Reels ovozini matnga aylantirish yo'q — tahlil faqat kadr va caption bo'yicha | F0 | taklif, egasi qarori | ochiq · egasi |
 | CH-6 | 50 MB dan katta video yuborilmaydi (Bot API chegarasi) — siqish yo'q | F0 | taklif | ochiq |
-| CH-8 | Beqaror test (noma'lum) — 2 marta birinchi yurishda yiqildi, jurnal saqlanmagan | F3, F4 | yiqilsa — jurnal bilan aniqlash | ochiq |
+| CH-8 | Beqaror test (noma'lum) — 3 marta birinchi yurishda yiqildi (oxirgisi 2026-12-08, F9 commit hooki; qo'lda va qayta commitda yashil), jurnal saqlanmagan — keyingi safar commit chiqishi faylga yoziladi | F3, F4 | yiqilsa — jurnal bilan aniqlash | ochiq |
 | CH-9 | Docker obrazi lokal yig'ilmagan — bu kompyuterda Docker yo'q; vositalar tekshiruvi Dockerfile ichida (biri yo'q bo'lsa build yiqiladi) | F6 | birinchi Render build jurnali | yopildi — Render build o'tdi, jurnalda gallery-dl 1.32.22, ffmpeg/ffprobe 5.1.9 (2026-12-07) |
 | CH-10 | Soha/tur teglari, topilgan havolalar va postdagi repo tekshiruvi bot orqali jonli sinalmagan (Instagram karusel → ko'rib chiqish → repo hisoboti) | F8 | egasi bilan | ochiq |
 | CH-12 | Kartochka Render'da sinalmagan (obraz Docker'siz yig'ilmaydi; `fonts-dejavu-core` qo'shildi, build tekshiradi); qoralama posti hali matn — kartochka faqat repo uchun; video/animatsiya ko'rinishi — taklif | F9 | egasi bilan jonli; video — egasi qarori | ochiq |
