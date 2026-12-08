@@ -11,5 +11,6 @@
 | CH-8 | Beqaror test (noma'lum) — 2 marta birinchi yurishda yiqildi, jurnal saqlanmagan | F3, F4 | yiqilsa — jurnal bilan aniqlash | ochiq |
 | CH-9 | Docker obrazi lokal yig'ilmagan — bu kompyuterda Docker yo'q; vositalar tekshiruvi Dockerfile ichida (biri yo'q bo'lsa build yiqiladi) | F6 | birinchi Render build jurnali | yopildi — Render build o'tdi, jurnalda gallery-dl 1.32.22, ffmpeg/ffprobe 5.1.9 (2026-12-07) |
 | CH-10 | Soha/tur teglari, topilgan havolalar va postdagi repo tekshiruvi bot orqali jonli sinalmagan (Instagram karusel → ko'rib chiqish → repo hisoboti) | F8 | egasi bilan | ochiq |
+| CH-12 | Kartochka Render'da sinalmagan (obraz Docker'siz yig'ilmaydi; `fonts-dejavu-core` qo'shildi, build tekshiradi); qoralama posti hali matn — kartochka faqat repo uchun; video/animatsiya ko'rinishi — taklif | F9 | egasi bilan jonli; video — egasi qarori | ochiq |
 | CH-11 | Kanaldagi 299 eski postga teg qo'yilmagan (katalog — faqat hujjat); takror to'plamlar (#277–288, #289–296) o'chirilmagan | F8 · katalog | egasi qarori (kanalga yozish) | ochiq · egasi |
 | CH-7 | Qamrov 100% va mutatsiya katalogi darvozalar uchun avtomat emas (4 ta qo'lda mutatsiya — ushlandi) | F0 · standart 10-bo'lim | C1 | ochiq |

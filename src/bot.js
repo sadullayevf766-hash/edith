@@ -10,7 +10,8 @@ import { kadrlarAjrat as kadrlarAsl } from './kadr.js';
 import { videoTayyorla as videoAsl } from './video.js';
 import { tahlilQil as tahlilAsl, tahlilniTozala } from './tahlil.js';
 import { sora as soraAsl } from './claude.js';
-import { githubHavolalar, repoTekshir as repoAsl, repoHisoboti } from './repo.js';
+import { githubHavolalar, repoTekshir as repoAsl, repoHisoboti, repoQisqaIzoh } from './repo.js';
+import { repoKartaSvg, pngYasa } from './karta.js';
 import { postMatni, izohniBol, matnniBol, guruhla, html } from './post.js';
 import { Navbat } from './navbat.js';
 import { claudeTokenHolati } from './sozlama.js';
@@ -120,6 +121,8 @@ export function botYarat(s, ombor, vositalar = {}) {
   const sora = vositalar.sora || soraAsl;
   const videoTayyorla = vositalar.videoTayyorla || videoAsl;
   const repoTekshir = vositalar.repoTekshir || repoAsl;
+  const kartaYasa = vositalar.kartaYasa || ((n) => pngYasa(repoKartaSvg(n)));
+  const batafsil = new Map(); // hisobotId → to'liq hisobot («📖 Batafsil» tugmasi uchun; qayta ishga tushganda unutiladi)
 
   const bot = new Bot(s.token);
   const postNavbat = new Navbat();
@@ -268,7 +271,21 @@ export function botYarat(s, ombor, vositalar = {}) {
     const holat = await bot.api.sendMessage(chatId, `🔒 Repo tekshirilmoqda: ${repo.toliq}…`, { link_preview_options: { is_disabled: true } });
     try {
       const n = await repoTekshir(repo, { claude: s.claude, model: s.claudeModel, vaqt: s.claudeVaqt, ishPapka: repoDir, kontekst });
-      await bot.api.editMessageText(chatId, holat.message_id, repoHisoboti(n), { parse_mode: 'HTML', link_preview_options: { is_disabled: true } });
+      const toliq = repoHisoboti(n);
+      let png;
+      try {
+        png = kartaYasa(n);
+      } catch (e) {
+        // Rasm chizilmasa ham natija yo'qolmaydi — to'liq matn bilan
+        console.error(`[karta] ${repo.toliq}:`, e.message);
+        return await bot.api.editMessageText(chatId, holat.message_id, toliq, { parse_mode: 'HTML', link_preview_options: { is_disabled: true } });
+      }
+      const hisobotId = crypto.randomBytes(4).toString('hex');
+      batafsil.set(hisobotId, toliq);
+      if (batafsil.size > 100) batafsil.delete(batafsil.keys().next().value);
+      const kb = new InlineKeyboard().text('📖 Batafsil', `rb:${hisobotId}`).url('GitHub', n.havola);
+      await bot.api.sendPhoto(chatId, new InputFile(png, 'repo.png'), { caption: repoQisqaIzoh(n), parse_mode: 'HTML', reply_markup: kb });
+      await bot.api.deleteMessage(chatId, holat.message_id).catch(() => {});
     } catch (e) {
       // Bitta repo xatosi qolganlarini to'xtatmaydi
       console.error(`[repo] ${repo.toliq}:`, e.message, e.tafsilot ? String(e.tafsilot).slice(0, 800) : '');
@@ -288,6 +305,13 @@ export function botYarat(s, ombor, vositalar = {}) {
     const kb = new InlineKeyboard().text('✅ Kanalga', `k:${id}`).text('✏️ Matn', `t:${id}`).text('❌ Bekor', `b:${id}`);
     await bot.api.sendMessage(chatId, [...ogoh, 'Kanalga joylaymi?'].join('\n'), { reply_markup: kb });
   }
+
+  bot.callbackQuery(/^rb:([0-9a-f]+)$/, async (ctx) => {
+    const matn = batafsil.get(ctx.match[1]);
+    if (!matn) return ctx.answerCallbackQuery({ text: 'Bu hisobot eskirgan — havolani qayta yuboring.', show_alert: true });
+    await ctx.answerCallbackQuery();
+    await ctx.reply(matn, { parse_mode: 'HTML', link_preview_options: { is_disabled: true } });
+  });
 
   bot.callbackQuery(/^([ktb]):([0-9a-f]+)$/, async (ctx) => {
     const [, amal, id] = ctx.match;

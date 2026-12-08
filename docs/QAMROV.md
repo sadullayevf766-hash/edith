@@ -14,6 +14,7 @@
 | Darvozalar | qurilgan | Faza-1 | `test/darvoza.test.js` (haqiqiy git repo, hooklar) | qamrov/mutatsiya — CH-7 |
 | Deploy (Render, bepul web) | yarim — `Dockerfile`, `render.yaml`, `docs/RENDER.md` (F6, F7) | Faza-1 | start skripti sinovi, `pnpm install --prod` toza papkada; obraz yig'ilmagan (Docker yo'q) | CH-1, CH-9 |
 | Soha va tur (turkum, teglar) | qurilgan | Faza-1 | `test/turkum.test.js` | jonli Instagram postida — CH-10 |
+| Repo kartochkasi (rasm + «Batafsil») | qurilgan | Faza-1 (lokal haqiqiy PNG, jonli Claude matni bilan) | `test/turkum.test.js` (haqiqiy resvg PNG) + mutatsiya 9/9 | Render'da shrift bilan — CH-12 |
 | Repo tekshiruvi (GitHub, xavf va foyda) | qurilgan | Faza-2 (haqiqiy Claude CLI, 2 repo) | `test/turkum.test.js` + mutatsiya 9/9 + jonli skript | bot orqali jonli — CH-10 |
 | Kanal katalogi (299 post) | qurilgan | — (hujjat) | `docs/KANAL-KATALOG.md`, yig'indi 299 | eski postlarga teg — CH-11 |
 | `/health` va ping (bepul uyg'oq) | qurilgan | Faza-1 | `test/salomatlik.test.js` (haqiqiy HTTP server, soxta fetch) | jonli Render'da — CH-1 |

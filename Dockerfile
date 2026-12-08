@@ -10,7 +10,7 @@ ARG GALLERY_DL_VERSION=1.32.22
 ARG CLAUDE_CODE_VERSION=2.1.311
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ffmpeg ca-certificates python3 python3-venv \
+ && apt-get install -y --no-install-recommends ffmpeg ca-certificates python3 python3-venv fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/*
 
 RUN set -eu; \
@@ -19,7 +19,8 @@ RUN set -eu; \
     /opt/gdl/bin/pip check; \
     /opt/gdl/bin/python -m gallery_dl --version; \
     ffmpeg -hide_banner -encoders | grep -q libx264; \
-    ffprobe -version | head -1
+    ffprobe -version | head -1; \
+    test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
 
 RUN set -eu; \
     npm install -g --no-fund --no-audit "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"; \

@@ -2,7 +2,16 @@
 > **2026-12-08** · Edith ishlaydi lokal va Render'da. F8: har postga soha/tur tegi, «Comment LINK» o'rniga haqiqiy havolalar,
 > GitHub repo xavfsizlik tekshiruvi (Faza-1 bot oqimi; repo tekshiruvi jonli CLI bilan o'tdi). Kanal katalogi — `docs/KANAL-KATALOG.md`.
 
-## Topshiriq F8 (yangi sessiya uchun — sessiya konteksti 200k dan oshdi)
+## Topshiriq F9 (yangi sessiya uchun)
+- **Qilindi:** egasi «ko'p o'qish yoqmaydi» → repo natijasi rasm-kartochka (`src/karta.js`: SVG → PNG, `@resvg/resvg-js`),
+  izoh bir qator, «📖 Batafsil» tugmasi to'liq matnni beradi, «GitHub» tugmasi; rasm chizilmasa — avvalgidek matn.
+  Claude'dan `karta` (≤ 60 belgilik jumla + 3 band ≤ 40). Dockerfile: `fonts-dejavu-core` (+ build tekshiruvi).
+- **Jonli (lokal, haqiqiy Claude):** `alchaincyf/huashu-motion` → 109 s, karta: «Bir jumladan musiqali reklama video yasaydigan
+  vosita» + 3 band, PNG 1080×1350 ko'zdan kechirildi.
+- **To'xtadi:** push va deploy — egasi ruxsati bilan (har biri alohida); Render'da kartochka jonli ko'rilmagan (CH-12).
+- **Keyingi qadam:** qoralama postini ham qisqartirish/kartochka (egasi qarori), video/animatsiya — taklif (CH-12).
+
+## Topshiriq F8 (tarix)
 - **Qilindi:** `src/turkum.js` (9 soha, 9 tur), `src/repo.js` (repo havolalari, so'rov, tozalash, hisobot, tekshiruv —
   faqat WebFetch/WebSearch), `src/claude.js` (`vositalar` — chaqiruvga xos ruxsat), tahlil → `soha, tur, repolar, havolalar,
   prompt`, post → teglar boshida soha/tur, 📦 repo va 🌐 havolalar, prompt yig'iladigan blokda; bot → postdan keyin repolar
@@ -63,6 +72,8 @@
 5. 2026-12-07 — egasi: botdan faqat egasi foydalanadi → `EGASI_ID` filtri.
 6. 2026-12-07 — egasi: «Yukla Bot loyihasidan olsang bo'ladi» → `D:/yukla bot/cookies.txt` → `cookies/instagram.txt` (nusxa, md5 teng).
 7. 2026-12-07 — egasi: «GitHub repo ochib, push qil. Deploy ham qil» → private repo, bitta push va bitta deploy.
+10. 2026-12-08 — egasi: «ko'p yozib yuborayapti, ko'p o'qish yoqmaydi — video, slayd yoki animatsiya qilib tez va oson ko'rinsin»
+   → repo natijasi rasm-kartochka + «Batafsil» tugmasi (F9); video — keyin, egasi qarori.
 9. 2026-12-08 — egasi: «yuboradiganimni turiga qarab ishlasin; skill bo'lsa reposini tekshirib, xavfsizligi va foydalanishga
    arziydimi aytsin; kanaldagi hamma narsani soha va turga bo'l» → F8 (turkum, repo tekshiruvi, katalog).
 8. 2026-12-07 — egasi: «Render sinab ko'raylik. Agar bepul holatda ham ishlasa shunda davom etamiz» → bepul web service (F7).

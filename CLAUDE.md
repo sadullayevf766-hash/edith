@@ -13,7 +13,7 @@
 | **Holat fayli** | `HOLAT.md` (≤300 qator, ≤25 KB); saboqlar — `docs/SABOQLAR.md` |
 | **Qamrov jadvali** | `docs/QAMROV.md` |
 | **Chala ishlar** | `docs/CHALA.md` |
-| **Dizayn namunasi** | interfeys yo'q — bot xabarlari qisqa, emoji + 1 qator, o'zbekcha lotin |
+| **Dizayn namunasi** | bot xabarlari qisqa, emoji + 1 qator, o'zbekcha lotin; natija — rasm-kartochka (`src/karta.js`, 1080×1350, to'q fon, xavf rangi), batafsil matn faqat «📖 Batafsil» tugmasida (egasi: «ko'p o'qish yoqmaydi», 2026-12-08) |
 | **Xavfli amallar** | kanalga post (faqat egasi «✅» bilan) · Render deploy · `git push` · `.env` va cookie fayli |
 | **Xavfsizlik — muhim qismlar** | egasi filtri (`EGASI_ID`) · Claude vositalari (faqat o'qish/qidiruv, Bash/Write yopiq; repo tekshiruvida faqat internet) · fayl yuklash (Telegram → `data/suhbat/fayllar`) · sirlar |
 | **Kutubxona auditi** | `pnpm audit --prod --audit-level=high` — chiqishda |

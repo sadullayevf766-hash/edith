@@ -69,6 +69,8 @@ export function repoSorovi(repo, kontekst = '') {
     '  "arziydimi": "ha | ehtimol | yo\'q",',
     '  "nega": "1–2 jumla: egasi (AI video va kontent yaratuvchi) uchun foydasi bormi",',
     '  "ornatish": "rasmiy o\'rnatish buyrug\'i bir qatorda yoki bo\'sh",',
+    '  "karta": {"xulosa": "rasm-kartochka uchun bitta jumla, ko\'pi bilan 60 belgi, texnik atamasiz",',
+    '            "bandlar": ["aynan 3 ta eng muhim narsa, har biri ko\'pi bilan 40 belgi, oddiy so\'zlar bilan"]},',
     '  "tekshirilgan_fayllar": ["haqiqatan o\'qilgan fayllar"]',
     '}',
   ]
@@ -111,13 +113,20 @@ export function repoNatijaniTozala(j, repo) {
     nega: qisqa(r.nega, 400),
     ornatish: qisqa(r.ornatish, 300),
     fayllar,
+    // Kartochka matni (egasi uzun matn o'qimaydi) — chegaradan oshsa kartochkaning o'zi qatorlarga bo'lib kesadi
+    karta: { xulosa: qisqa(r.karta?.xulosa, 90), bandlar: royxat(r.karta?.bandlar, 3, 70) },
   };
 }
 
 const XAVF_BELGI = { past: '🟢 past', "o'rta": '🟡 o\'rta', yuqori: '🔴 yuqori', "noma'lum": '⚪ noma\'lum' };
 const ARZIYDI_BELGI = { ha: '✅ ha', ehtimol: '🤔 ehtimol', "yo'q": '❌ yo\'q' };
 
-/** Egasiga yuboriladigan hisobot (Telegram HTML). */
+/** Kartochka ostidagi bir qatorlik izoh (Telegram HTML). */
+export function repoQisqaIzoh(n) {
+  return `🔒 <a href="${html(n.havola)}">${html(n.repo)}</a> — xavf ${XAVF_BELGI[n.xavf]} · arziydimi ${ARZIYDI_BELGI[n.arziydimi]}`;
+}
+
+/** «📖 Batafsil» bosilganda yuboriladigan to'liq hisobot (Telegram HTML). */
 export function repoHisoboti(n) {
   const q = [`🔒 <b>Repo tekshiruvi:</b> <a href="${html(n.havola)}">${html(n.repo)}</a>`];
   if (n.nima) q.push(html(n.nima));

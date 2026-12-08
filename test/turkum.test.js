@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { SOHALAR, TURLAR, kalitTop, turkumTavsifi } from '../src/turkum.js';
-import { githubHavolalar, repoSorovi, repoNatijaniTozala, repoHisoboti, repoTekshir, REPO_VOSITALARI } from '../src/repo.js';
+import { githubHavolalar, repoSorovi, repoNatijaniTozala, repoHisoboti, repoTekshir, repoQisqaIzoh, REPO_VOSITALARI } from '../src/repo.js';
+import { xml, qatorla, repoKartaSvg, pngYasa, XAVF_RANG, ENI, BOYI } from '../src/karta.js';
 import { argumentlar, RUXSAT_ETILGAN } from '../src/claude.js';
 import { tahlilniTozala, tahlilSorovi } from '../src/tahlil.js';
 import { postMatni } from '../src/post.js';
@@ -116,6 +117,42 @@ test('post: soha va tur teglari birinchi, repo va havolalar, prompt yig\'iladiga
   assert.ok(!postMatni({}, { soha: 'boshqa', tur: 'boshqa', teglar: ['x'] }).includes('#boshqa'));
 });
 
+test('karta: XML xavfsiz, qatorlarga bo\'linadi, rang va so\'z xavfga mos, haqiqiy PNG chiqadi', () => {
+  assert.equal(xml('<a & "b">'), '&lt;a &amp; &quot;b&quot;&gt;');
+  assert.deepEqual(qatorla('bir ikki uch tort besh', 9, 3), ['bir ikki', 'uch tort', 'besh']);
+  assert.deepEqual(qatorla('bir ikki uch tort besh olti yetti', 9, 2), ['bir ikki', 'uch tort…']);
+  assert.deepEqual(qatorla('juda-uzun-bitta-soz', 8, 1), ['juda-uz…']);
+  assert.deepEqual(qatorla('', 10, 2), []);
+  const repo = { toliq: 'egasi/super-claude-skills-pack-2026', havola: 'https://github.com/egasi/x' };
+  const n = repoNatijaniTozala({ xavf: 'yuqori', yulduz: 12, litsenziya: "yo'q", tekshirilgan_fayllar: ['a'], karta: { xulosa: 'Tokenni <yuboradi>', bandlar: ['b1', 'b2', 'b3', 'b4'] } }, repo);
+  assert.deepEqual(n.karta.bandlar, ['b1', 'b2', 'b3']);
+  assert.ok(repoSorovi({ toliq: 'a/b' }).includes('"karta"'));
+  const svg = repoKartaSvg(n);
+  for (const k of [XAVF_RANG.yuqori.rang, 'XAVF YUQORI', 'SHART EMAS', 'Tokenni &lt;yuboradi&gt;', 'REPO TEKSHIRUVI · egasi', 'super-claude-', "litsenziya yo'q", '12 yulduz', 'b3']) assert.ok(svg.includes(k), k);
+  assert.ok(!svg.includes('b4') && !svg.includes('<yuboradi>'));
+  // karta matni bo'lmasa — «nega» va xavf sabablari ishlatiladi
+  const eski = repoKartaSvg(repoNatijaniTozala({ xavf: 'past', arziydimi: 'ha', nega: 'Foydali vosita', xavf_sabablari: ['s1'], tekshirilgan_fayllar: ['a'] }, repo));
+  for (const k of ['XAVF PAST', 'ARZIYDI', 'Foydali vosita', 's1']) assert.ok(eski.includes(k), k);
+  // zaxira bandlar ham ko'pi bilan 3 ta (xavf sabablari 5 tagacha bo'ladi)
+  const besh = repoKartaSvg(repoNatijaniTozala({ xavf: "o'rta", xavf_sabablari: ['z1', 'z2', 'z3', 'z4', 'z5'], tekshirilgan_fayllar: ['a'] }, repo));
+  assert.ok(besh.includes('z3') && !besh.includes('z4'));
+  // qisqa nom — katta shrift, uzun nom — kichikroq (sig'ishi uchun)
+  const olcham = (svg, soz) => svg.match(new RegExp(`font-size="(\\d+)"[^>]*>${soz}`))?.[1];
+  assert.equal(olcham(repoKartaSvg(repoNatijaniTozala({}, { toliq: 'a/qisqa', havola: 'h' })), 'qisqa'), '58');
+  assert.equal(olcham(svg, 'super-claude-'), '46');
+  const png = pngYasa(svg);
+  assert.equal(png.subarray(1, 4).toString(), 'PNG');
+  assert.equal(png.readUInt32BE(16), ENI);
+  assert.equal(png.readUInt32BE(20), BOYI);
+});
+
+test('repo: qisqa izoh bir qator, HTML xavfsiz', () => {
+  const n = repoNatijaniTozala({ xavf: 'past', arziydimi: 'ha', tekshirilgan_fayllar: ['a'] }, { toliq: 'a/<b>', havola: 'https://github.com/a/b' });
+  const iz = repoQisqaIzoh(n);
+  assert.equal(iz.split('\n').length, 1);
+  assert.ok(iz.includes('a/&lt;b&gt;') && iz.includes('🟢 past') && iz.includes('✅ ha'));
+});
+
 // ---- Bot oqimi ----
 function botTayyorla(vositalar) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'edith-repo-'));
@@ -150,12 +187,25 @@ test('bot: GitHub havolasi — repo tekshiriladi, xatosi qolganini to\'xtatmaydi
     if (r.nom === 'buzuq') throw new Error('Claude xato qaytardi');
     return repoNatijaniTozala({ xavf: "o'rta", arziydimi: 'ehtimol', tekshirilgan_fayllar: ['a'] }, r);
   };
-  const { bot, yuborilgan, d } = botTayyorla({ repoTekshir, sora: async () => ((suhbat = true), { matn: '' }) });
+  const kartaYasa = (n) => Buffer.from('PNG:' + n.repo);
+  const { bot, yuborilgan, d } = botTayyorla({ repoTekshir, kartaYasa, sora: async () => ((suhbat = true), { matn: '' }) });
   await bot.handleUpdate(matnli('Shu xavfsizmi? https://github.com/x/buzuq https://github.com/x/yaxshi'));
-  await kutShart(() => tahrirlar(yuborilgan).length === 2);
-  const [birinchi, ikkinchi] = tahrirlar(yuborilgan);
-  assert.match(birinchi, /x\/buzuq tekshirilmadi: Claude xato qaytardi/);
-  assert.match(ikkinchi, /Repo tekshiruvi[\s\S]*x\/yaxshi[\s\S]*🟡 o'rta/);
+  await kutShart(() => tahrirlar(yuborilgan).length === 1 && yuborilgan.some((y) => y.method === 'sendPhoto'));
+  assert.match(tahrirlar(yuborilgan)[0], /x\/buzuq tekshirilmadi: Claude xato qaytardi/);
+  // Muvaffaqiyatli repo — rasm-kartochka, bir qatorlik izoh, «Batafsil» va GitHub tugmalari; holat xabari o'chiriladi
+  const rasm = yuborilgan.find((y) => y.method === 'sendPhoto');
+  assert.match(rasm.payload.caption, /x\/yaxshi<\/a> — xavf 🟡 o'rta · arziydimi 🤔 ehtimol$/);
+  assert.ok(!/Diqqat|Yaxshi tomonlari/.test(rasm.payload.caption), 'izohda uzun matn bo\'lmasin');
+  const tugmalar = rasm.payload.reply_markup.inline_keyboard[0];
+  assert.equal(tugmalar[0].text, '📖 Batafsil');
+  assert.equal(tugmalar[1].url, 'https://github.com/x/yaxshi');
+  await kutShart(() => yuborilgan.some((y) => y.method === 'deleteMessage'));
+  // «Batafsil» — to'liq hisobot; noma'lum kalit — eskirgan
+  const cb = (data) => ({ update_id: uid++, callback_query: { id: 'c', from: { id: 7, is_bot: false, first_name: 'X' }, chat_instance: 'i', data, message: { message_id: 9, date: 0, chat: { id: 7, type: 'private' } } } });
+  await bot.handleUpdate(cb(tugmalar[0].callback_data));
+  assert.ok(yuborilgan.some((y) => y.method === 'sendMessage' && /Repo tekshiruvi[\s\S]*x\/yaxshi[\s\S]*Xavf/.test(y.payload.text)));
+  await bot.handleUpdate(cb('rb:deadbeef'));
+  assert.ok(yuborilgan.some((y) => y.method === 'answerCallbackQuery' && /eskirgan/.test(y.payload.text || '')));
   assert.equal(suhbat, false);
   assert.equal(tekshirilgan[0][1], path.join(d, 'repo'));
   assert.match(tekshirilgan[0][2], /Shu xavfsizmi/);
@@ -172,7 +222,11 @@ test('bot: Instagram postidagi repolar ko\'rib chiqishdan keyin tekshiriladi; ko
   const tahlilQil = async () => tahlilniTozala({ sarlavha: 'S', xulosa: 'X', soha: 'video', tur: 'repo', repolar });
   const tekshirilgan = [];
   const repoTekshir = async (r, o) => (tekshirilgan.push([r.toliq, o.kontekst]), repoNatijaniTozala({}, r));
-  const { bot, yuborilgan } = botTayyorla({ yukla, tahlilQil, repoTekshir });
+  // Kartochka chizilmasa — to'liq matn bilan (natija yo'qolmaydi)
+  const kartaYasa = () => {
+    throw new Error('shrift yo\'q');
+  };
+  const { bot, yuborilgan } = botTayyorla({ yukla, tahlilQil, repoTekshir, kartaYasa });
   await bot.handleUpdate(matnli('https://www.instagram.com/p/REPO/'));
   await kutShart(() => tekshirilgan.length === 5 && tahrirlar(yuborilgan).filter((t) => /Repo tekshiruvi/.test(t)).length === 5);
   const savol = yuborilgan.findIndex((y) => y.method === 'sendMessage' && y.payload.reply_markup);
