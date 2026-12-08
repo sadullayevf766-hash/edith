@@ -2,8 +2,8 @@
 // Manba: docs/KANAL-KATALOG.md (2026-12-08, 299 post). Render obraziga faqat `src/` ko'chiriladi — katalog emas,
 // shuning uchun bu yerda qisqa nusxa. Katalog yangilansa — shu ro'yxat ham (test: har nom katalogda bor).
 
-// Kanalda allaqachon bor skill, plagin va repolar (katalogdagi yozilishi bilan)
-export const KANALDA_BOR = [
+// Egasi oldin topib saqlagan skill, plagin va repolar (katalogdagi yozilishi bilan)
+export const SIZDA_BOR = [
   'HyperFrames',
   'Remotion',
   'Claude Remotion',
@@ -44,11 +44,11 @@ export const KANALDA_BOR = [
 ];
 
 export const EGASI_PROFILI = [
-  'Egasi — AI video va kontent yaratuvchi («Fayzulla | AI Producer» kanali, 299 post). Asosiy qiziqishlari:',
-  '- AI video va animatsiya, motion graphics (kanalning ~60 %);',
+  'Egasi — AI video va kontent yaratuvchi; topganlarini o\'zi ishlatish uchun saqlaydi (299 ta). Asosiy qiziqishlari:',
+  '- AI video va animatsiya, motion graphics (saqlaganlarining ~60 %);',
   '- Claude Code skill, plagin va MCP lar — ayniqsa video, motion, dizayn uchun;',
   '- dizayn va animatsiya uslublari (kinematografik, multfilm, blueprint, kinetik tipografiya);',
   '- prompt to\'plamlari (video, kamera harakati, rasm, 3D tipografiya, infografika).',
   'Kam qiziqadi: sof dasturlash vositalari, server/DevOps, biznes avtomatlashtirish.',
-  `Kanalda allaqachon bor: ${KANALDA_BOR.join(', ')}.`,
+  `Egasi oldin topib saqlagan (unda allaqachon bor): ${SIZDA_BOR.join(', ')}.`,
 ].join('\n');

@@ -3,7 +3,7 @@
 // Repo matni begona va ishonchsiz (unda Claude'ga «buyruq» yozilgan bo'lishi mumkin) — shuning uchun bu tekshiruvda
 // lokal fayl o'qish vositalari (Read, Glob, Grep) ham yopiq: kompyuterdagi sirlarga yetib bo'lmaydi.
 import { sora, jsonAjrat } from './claude.js';
-import { html } from './post.js';
+import { html, SIZGA_BELGI } from './post.js';
 import { EGASI_PROFILI } from './profil.js';
 import { xavfsizManzil, sahifaXostimi, NAMUNA_TURLARI, NAMUNA_CHEGARASI } from './namuna.js';
 
@@ -67,9 +67,9 @@ export function repoSorovi(repo, kontekst = '') {
     '',
     'SIZGA KERAKMI — egasining profili bilan solishtir:',
     EGASI_PROFILI,
-    'Kanalda xuddi shu ishni qiladigan narsa bo\'lsa — "oxshashi" ga nomini yoz va bu repo undan nimasi bilan farq qilishini',
-    '"sizga_sabab" da ayt. "kerak" — egasining yo\'nalishiga aniq mos va kanalda o\'rnini bosadigani yo\'q; "ehtimol" — mos,',
-    'lekin o\'xshashi bor yoki faqat qisman foydali; "shart emas" — yo\'nalishiga mos emas yoki kanaldagi narsaning takrori.',
+    'Egasida (u oldin topib saqlagan narsalar ichida) xuddi shu ishni qiladigan narsa bo\'lsa — "oxshashi" ga nomini yoz va bu repo undan nimasi bilan farq qilishini',
+    '"sizga_sabab" da ayt. "kerak" — egasining yo\'nalishiga aniq mos va egasida o\'rnini bosadigani yo\'q; "ehtimol" — mos,',
+    'lekin o\'xshashi bor yoki faqat qisman foydali; "shart emas" — yo\'nalishiga mos emas yoki egasida bor narsaning takrori.',
     '',
     'Javobni FAQAT shu JSON shaklida ber:',
     '{',
@@ -87,7 +87,7 @@ export function repoSorovi(repo, kontekst = '') {
     '  "ornatish": "rasmiy o\'rnatish buyrug\'i bir qatorda yoki bo\'sh",',
     '  "sizga": "kerak | ehtimol | shart emas",',
     '  "sizga_sabab": "bitta qisqa jumla, ko\'pi bilan 70 belgi, texnik atamasiz",',
-    '  "oxshashi": ["kanalda bor o\'xshash skill/repo nomi, ko\'pi bilan 3 ta; yo\'q bo\'lsa bo\'sh"],',
+    '  "oxshashi": ["egasida bor o\'xshash skill/repo nomi, ko\'pi bilan 3 ta; yo\'q bo\'lsa bo\'sh"],',
     `  "namunalar": [{"tur": "rasm | gif | video | sayt", "url": "https://…", "izoh": "nima ko'rinadi, ko'pi bilan 50 belgi"}],`,
     '  "karta": {"xulosa": "rasm-kartochka uchun bitta jumla, ko\'pi bilan 60 belgi, texnik atamasiz",',
     '            "bandlar": ["aynan 3 ta eng muhim narsa, har biri ko\'pi bilan 40 belgi, oddiy so\'zlar bilan"]},',
@@ -164,7 +164,6 @@ export function namunalarniTozala(v) {
 
 const XAVF_BELGI = { past: '🟢 past', "o'rta": '🟡 o\'rta', yuqori: '🔴 yuqori', "noma'lum": '⚪ noma\'lum' };
 const ARZIYDI_BELGI = { ha: '✅ ha', ehtimol: '🤔 ehtimol', "yo'q": '❌ yo\'q' };
-const SIZGA_BELGI = { kerak: '🎯 kerak', ehtimol: '🤔 ehtimol', 'shart emas': '💤 shart emas' };
 
 /** Kartochka ostidagi bir qatorlik izoh (Telegram HTML). */
 export function repoQisqaIzoh(n) {
@@ -179,7 +178,7 @@ export function repoHisoboti(n) {
   if (malumot.length) q.push(malumot.join(' · '));
   q.push(`Xavf: <b>${XAVF_BELGI[n.xavf]}</b>\nFoydalanishga arziydimi: <b>${ARZIYDI_BELGI[n.arziydimi]}</b>${n.nega ? ' — ' + html(n.nega) : ''}`);
   if (n.sizga) q.push(`Sizga: <b>${SIZGA_BELGI[n.sizga]}</b>${n.sizgaSabab ? ' — ' + html(n.sizgaSabab) : ''}`);
-  if (n.oxshashi.length) q.push(`Kanalda o'xshashi bor: ${n.oxshashi.map(html).join(', ')}`);
+  if (n.oxshashi.length) q.push(`Sizda o'xshashi bor: ${n.oxshashi.map(html).join(', ')}`);
   if (n.namunalar.length) {
     q.push('🎬 Namunalar:\n' + n.namunalar.map((x) => `• <a href="${html(x.url)}">${html(x.izoh || x.tur)}</a>`).join('\n'));
   }

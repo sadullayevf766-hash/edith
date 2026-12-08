@@ -3,10 +3,16 @@ import path from 'node:path';
 import { sora, jsonAjrat } from './claude.js';
 import { SOHALAR, TURLAR, kalitTop, turkumTavsifi } from './turkum.js';
 import { githubHavolalar } from './repo.js';
+import { EGASI_PROFILI } from './profil.js';
 
+const SIZGA_QIYMAT = ['kerak', 'ehtimol', 'shart emas'];
+
+// Egasi qarori 12 (2026-12-08): tahlil kanal uchun emas — egasining O'ZI foydalanishi uchun.
 export const TAHLIL_TIZIMI =
-  'Sen Edith — egasining shaxsiy tadqiqotchi yordamchisisan. Egang Instagram\'dan foydali kontentni ' +
-  'saqlab, o\'z Telegram kanaliga joylaydi. Kontentni chuqur tushun, kerak bo\'lsa internetdan tekshir, ' +
+  'Sen Edith — egasining shaxsiy tadqiqotchi yordamchisisan. Egang Instagram\'da foydali narsa (skill, vosita, ' +
+  'prompt, uslub, qo\'llanma) topsa, uni O\'ZI ishlatish uchun senga yuboradi — sinab ko\'rishga har doim vaqti yo\'q. ' +
+  'Vazifang: bu nima, unga qanday foydasi bor, qanday ishlatiladi va unga umuman kerakmi — qisqa va aniq ayt. ' +
+  'Kanal o\'quvchisi uchun post yozmaysan. Kontentni chuqur tushun, kerak bo\'lsa internetdan tekshir, ' +
   'faktlarni o\'ylab topma. Javoblarni o\'zbek tilida, lotin alifbosida yoz.';
 
 export function tahlilSorovi({ muallif, matn, havola, joy }, rasmlar, videoBor) {
@@ -40,10 +46,21 @@ export function tahlilSorovi({ muallif, matn, havola, joy }, rasmlar, videoBor) 
     '- qollanma: asosiy qadamlarni "muhim" ga yoz.',
     '- «Comment LINK», «DM qilaman» kabi chaqiriqlar o\'rniga haqiqiy havolani topib "havolalar" ga qo\'y.',
     '',
+    'SIZGA KERAKMI — egasining profili bilan solishtir:',
+    EGASI_PROFILI,
+    'Egasida xuddi shu ishni qiladigan narsa bo\'lsa — "oxshashi" ga nomini yoz, "sizga_sabab" da farqini ayt.',
+    '"kerak" — yo\'nalishiga aniq mos va unda o\'rnini bosadigani yo\'q; "ehtimol" — mos, lekin o\'xshashi bor yoki',
+    'qisman foydali; "shart emas" — yo\'nalishiga mos emas, takror yoki reklama.',
+    '',
     'Javobni FAQAT shu JSON shaklida ber, boshqa hech narsa yozma:',
     '{',
     '  "sarlavha": "3-7 so\'zli qisqa sarlavha",',
-    '  "xulosa": "2-4 jumlali qisqa o\'zbekcha xulosa: bu nima va nimasi foydali",',
+    '  "xulosa": "2-4 jumlali qisqa o\'zbekcha xulosa: bu nima",',
+    '  "foydasi": "bitta jumla, ko\'pi bilan 120 belgi: egasiga aniq nima beradi (u nima qila oladi)",',
+    '  "ishlatish": ["qanday ishlatiladi — ko\'pi bilan 3 ta qisqa qadam (o\'rnatish, buyruq, prompt)"],',
+    '  "sizga": "kerak | ehtimol | shart emas",',
+    '  "sizga_sabab": "bitta qisqa jumla, ko\'pi bilan 70 belgi",',
+    '  "oxshashi": ["egasida bor o\'xshash narsa nomi, ko\'pi bilan 3 ta; yo\'q bo\'lsa bo\'sh"],',
     '  "muhim": ["ko\'pi bilan 4 ta qisqa band: asosiy fakt, maslahat, raqam yoki qadam"],',
     '  "teglar": ["3-6 ta mavzu tegi, lotin harflarida, # belgisiz, bo\'sh joysiz"],',
     '  "ishonch": "past | o\'rta | yuqori — kontentdagi da\'volarga ishonch",',
@@ -91,6 +108,11 @@ export function tahlilniTozala(j, zaxiraMatn = '') {
       .map((h) => ({ nom: s(String(h.nom || ''), 60) || new URL(h.url.trim()).hostname, url: h.url.trim() }))
       .slice(0, 5),
     prompt: s(r.prompt, 1500),
+    foydasi: s(r.foydasi, 200),
+    ishlatish: (Array.isArray(r.ishlatish) ? r.ishlatish : []).map((x) => s(String(x), 200)).filter(Boolean).slice(0, 3),
+    sizga: SIZGA_QIYMAT.find((v) => v === String(r.sizga ?? '').trim().toLowerCase()) || null,
+    sizgaSabab: s(r.sizga_sabab, 120),
+    oxshashi: (Array.isArray(r.oxshashi) ? r.oxshashi : []).map((x) => s(String(x), 40)).filter(Boolean).slice(0, 3),
   };
 }
 

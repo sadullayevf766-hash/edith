@@ -2,8 +2,21 @@
 > **2026-12-08** · Edith ishlaydi lokal va Render'da. F8: har postga soha/tur tegi, «Comment LINK» o'rniga haqiqiy havolalar,
 > GitHub repo xavfsizlik tekshiruvi (Faza-1 bot oqimi; repo tekshiruvi jonli CLI bilan o'tdi). Kanal katalogi — `docs/KANAL-KATALOG.md`.
 > F10: repo kartochkasiga namunalar (rasm/GIF/video albomi) va «Sizga kerakmi» bahosi.
+> F11: Edith egasining o'zi uchun tahlil qiladi (foydasi, qanday ishlatiladi, sizga kerakmi); kanal — ixtiyoriy tugma.
 
-## Topshiriq F10 (yangi sessiya uchun)
+## Topshiriq F11 (yangi sessiya uchun)
+- **Egasi (qaror 12):** «kanalga yuklash uchun emas — o'zim foydalanishim uchun deb tushunsin».
+- **Qilindi:** `src/tahlil.js` — tizim va so'rov egasining o'zi uchun: `foydasi`, `ishlatish` (≤ 3 qadam), `sizga` + sabab,
+  `oxshashi` (profil `src/profil.js` → `SIZDA_BOR`, «siz oldin topib saqlagan»). `src/post.js` → `egasiMatni`: qisqa izoh
+  (sarlavha · Sizga · 💡 foydasi · 🔁 Sizda bor · havolalar · manba, teglarsiz), to'liq — «📖 Batafsil». Bot: media + qisqa izoh,
+  ostida «👆 Siz uchun tahlil.» va «📖 Batafsil · 📤 Kanalga · 🗑 Kerak emas». «📤 Kanalga» → avval kanal posti ko'rsatiladi,
+  keyin eski «Kanalga joylaymi? ✅/✏️/❌» — tasdiqsiz hech narsa chiqmaydi. Repo matnlari: «Sizda o'xshashi bor», kartochkada «Sizda bor».
+- **Tekshiruv:** 88/88 test (yangi `test/egasi.test.js`), mutatsiya 13/13; `verify:tez` — commit hookida.
+- **SINALMAGAN:** haqiqiy Claude bilan post tahlili (yangi maydonlar) va Telegram'da jonli ko'rinish (CH-16).
+- **Ochiq:** loyiha `CLAUDE.md` (dizayn namunasi, «kanalga post» qoidasi) yangilanmadi — boshqa sessiya so'rovi bilan
+  CLAUDE.md tahrirlanmaydi; egasi yoki asosiy sessiya yangilaydi (matn — F11 hisobotida).
+
+## Topshiriq F10 (tarix)
 - **Egasi:** «nimalar qilishidan namunalarini topib ko'rsatsin — sinab ko'rishga vaqtim yo'q, ba'zan menga kerak emas».
 - **Qilindi:** repo tekshiruvi endi `namunalar` (README/assets/release dagi rasm, GIF, video; demo sayt, YouTube/X — ≤ 4),
   `sizga` (kerak · ehtimol · shart emas) + sabab va `oxshashi` (kanalda bor skill'lar) qaytaradi. Profil — `src/profil.js`
@@ -89,6 +102,8 @@
 5. 2026-12-07 — egasi: botdan faqat egasi foydalanadi → `EGASI_ID` filtri.
 6. 2026-12-07 — egasi: «Yukla Bot loyihasidan olsang bo'ladi» → `D:/yukla bot/cookies.txt` → `cookies/instagram.txt` (nusxa, md5 teng).
 7. 2026-12-07 — egasi: «GitHub repo ochib, push qil. Deploy ham qil» → private repo, bitta push va bitta deploy.
+12. 2026-12-08 — egasi: «Bu kanalga yuklash uchun emas… o'zim foydalanishim uchun deb tushunishi kerak»
+   → F11: tahlil va natija egasining o'zi uchun; kanal — ixtiyoriy «📤 Kanalga» (ko'rib chiqish + ✅ bilan).
 11. 2026-12-08 — egasi: «nimalar qilishidan namunalarini topib ko'rsatsin; ba'zan u menga kerak bo'lmasligi mumkin»
    → F10: repo namunalari albomi va «Sizga: kerak / ehtimol / shart emas» + kanaldagi o'xshashi.
 10. 2026-12-08 — egasi: «ko'p yozib yuborayapti, ko'p o'qish yoqmaydi — video, slayd yoki animatsiya qilib tez va oson ko'rinsin»

@@ -164,16 +164,37 @@ test('bot: Instagram havolasi — yuklash, tahlil, ko\'rib chiqish, kanalga joyl
     fs.writeFileSync(f, 'x');
     return { fayllar: [{ yol: f, tur: 'rasm', hajm: 1 }], muallif: 'ali', matn: 'caption', havola };
   };
-  const tahlilQil = async () => ({ sarlavha: 'Sarlavha', xulosa: 'Xulosa', muhim: [], teglar: ['tag'], eslatma: '' });
+  const tahlilQil = async () => ({
+    sarlavha: 'Sarlavha', xulosa: 'Xulosa', muhim: ['m1'], teglar: ['tag'], eslatma: '',
+    foydasi: 'Reels tez yasaysiz', ishlatish: ['npx o\'rnat'], sizga: 'kerak', sizgaSabab: 'Sizda yo\'q', oxshashi: ['Remotion'],
+  });
   const { bot, ombor, yuborilgan } = botTayyorla({ vositalar: { yukla, tahlilQil } });
   await bot.handleUpdate(matnli(7, 'https://www.instagram.com/p/ABC/?igsh=1'));
   await kutShart(() => yuborilgan.some((y) => y.method === 'sendMessage' && y.payload.reply_markup));
-  const savol = yuborilgan.find((y) => y.method === 'sendMessage' && y.payload.reply_markup);
-  assert.ok(savol, 'tugmali savol yuborilmadi');
+  // Asosiy natija — egasining o'zi uchun (qaror 12): kanal posti matni, teglar va «Kanalga joylaymi?» emas
+  const egasiga = yuborilgan.find((y) => y.method === 'sendPhoto');
+  for (const k of ['<b>Sarlavha</b>', 'Sizga: <b>🎯 kerak</b> — Sizda yo\'q', '💡 Reels tez yasaysiz', '🔁 Sizda bor: Remotion', 'Manba</a> · @ali']) assert.ok(egasiga.payload.caption.includes(k), k);
+  assert.ok(!/#tag|npx/.test(egasiga.payload.caption), 'teglar va qadamlar qisqa izohda bo\'lmasin');
+  const natija = yuborilgan.find((y) => y.method === 'sendMessage' && y.payload.reply_markup);
+  assert.equal(natija.payload.text, '👆 Siz uchun tahlil.');
+  const tugmalar = natija.payload.reply_markup.inline_keyboard;
+  assert.deepEqual(tugmalar.map((q) => q.map((t) => t.text)), [['📖 Batafsil'], ['📤 Kanalga', '🗑 Kerak emas']]);
   const id = Object.keys(ombor.d.qoralamalar)[0];
   assert.ok(id);
   assert.match(ombor.qoralama(id).matn, /Sarlavha[\s\S]*@ali[\s\S]*#tag/);
-  assert.match(savol.payload.text, /Kanal hali ulanmagan/);
+  const cbq = (data) => ({ update_id: uid++, callback_query: { id: 'cb', from: { id: 7, is_bot: false, first_name: 'X' }, chat_instance: 'i', data, message: { message_id: 9, date: 0, chat: { id: 7, type: 'private' } } } });
+  // «Batafsil» — xulosa, qanday ishlatiladi, muhim bandlar
+  await bot.handleUpdate(cbq(tugmalar[0][0].callback_data));
+  assert.match(yuborilgan.at(-1).payload.text, /Xulosa[\s\S]*Qanday ishlatiladi:\n1\. npx o'rnat[\s\S]*• m1/);
+  // Hali hech narsa kanalga ketmagan; «📤 Kanalga» — avval kanal posti ko'rsatiladi, keyin tasdiq so'raladi
+  assert.equal(yuborilgan.filter((y) => /Kanalga joylaymi/.test(y.payload.text || '')).length, 0);
+  const oldin = yuborilgan.length;
+  await bot.handleUpdate(cbq(`p:${id}`));
+  const korish = yuborilgan.slice(oldin);
+  assert.ok(korish.some((y) => y.method === 'sendPhoto' && /#tag/.test(y.payload.caption)), 'kanal posti ko\'rsatilmadi');
+  const savol = korish.find((y) => y.method === 'sendMessage' && y.payload.reply_markup);
+  assert.match(savol.payload.text, /Kanal hali ulanmagan[\s\S]*Kanalga joylaymi/);
+  assert.equal(savol.payload.reply_markup.inline_keyboard[0][0].callback_data, `k:${id}`);
 
   ombor.kanalId = -100999;
   const papka = ombor.qoralama(id).papka;

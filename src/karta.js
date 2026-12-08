@@ -117,7 +117,7 @@ export function repoKartaSvg(n, { namuna } = {}) {
   q.push(matn(108, y + 46, sabab, { olcham: 32, rang: '#e2e8f0', oraliq: 1.31 }));
   y += h + 8;
   if (n.oxshashi?.length) {
-    q.push(matn(70, y, qatorla(`O'xshashi bor: ${n.oxshashi.join(', ')}`, 54, 1), { olcham: 30, rang: '#cbd5e1' }));
+    q.push(matn(70, y, qatorla(`Sizda bor: ${n.oxshashi.join(', ')}`, 54, 1), { olcham: 30, rang: '#cbd5e1' }));
     y += 52;
   }
   y += 22;

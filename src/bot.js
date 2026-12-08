@@ -1,4 +1,4 @@
-// Edith Telegram boti: Instagram havolasi → yuklash → tahlil → ko'rib chiqish → kanal.
+// Edith Telegram boti: Instagram havolasi → yuklash → egasi uchun tahlil (asosiy) → ixtiyoriy: ko'rib chiqish → kanal.
 // Boshqa har qanday xabar → Claude bilan erkin suhbat va tadqiqot (internet qidiruvi bilan).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +13,7 @@ import { sora as soraAsl } from './claude.js';
 import { githubHavolalar, repoTekshir as repoAsl, repoHisoboti, repoQisqaIzoh } from './repo.js';
 import { repoKartaSvg, pngYasa } from './karta.js';
 import { namunalarniTayyorla } from './namuna.js';
-import { postMatni, izohniBol, matnniBol, guruhla, html } from './post.js';
+import { postMatni, egasiMatni, izohniBol, matnniBol, guruhla, html } from './post.js';
 import { Navbat } from './navbat.js';
 import { claudeTokenHolati } from './sozlama.js';
 
@@ -31,8 +31,8 @@ const yordamMatni = () =>
   [
     '<b>Edith</b> — shaxsiy tadqiqotchingiz.',
     '',
-    '📥 <b>Instagram havolasini yuboring</b> (post, karusel, reels, story) — yuklab olaman, tahlil qilaman, ' +
-      'ko\'rib chiqishingiz uchun ko\'rsataman, «✅» bossangiz kanalga joylayman.',
+    '📥 <b>Instagram havolasini yuboring</b> (post, karusel, reels, story) — siz uchun tahlil qilaman: bu nima, ' +
+      'qanday foydasi bor, qanday ishlatiladi, sizga kerakmi. Xohlasangiz «📤 Kanalga» bilan kanalga ham joylayman.',
     '💬 <b>Istalgan savol yozing</b> — internetdan izlab, tahlil qilib javob beraman.',
     "🔒 <b>GitHub havolasini yuboring</b> (skill, plagin, dastur) — kodini o'qib, xavfsizmi va foydalanishga arziydimi aytaman. " +
       "Instagram postida repo bo'lsa — buni o'zim qilaman.",
@@ -267,14 +267,15 @@ export function botYarat(s, ombor, vositalar = {}) {
 
       const yuboriladi = post.fayllar.filter((f) => f.hajm <= YUKLASH_CHEGARASI);
       const kattalar = post.fayllar.length - yuboriladi.length;
-      const matn = postMatni(post, tahlil);
+      const matn = postMatni(post, tahlil); // faqat ixtiyoriy kanal posti uchun
+      const egasi = egasiMatni(post, tahlil); // asosiy natija — egasining o'zi uchun (qaror 12)
 
-      const { fileIdlar } = await mediaYubor(bot.api, chatId, yuboriladi, matn);
+      const { fileIdlar } = await mediaYubor(bot.api, chatId, yuboriladi, egasi.qisqa);
       yuboriladi.forEach((f, i) => (f.fileId = fileIdlar[i] || null));
 
       ombor.qoralamaQosh({ id, havola: h.havola, post: { muallif: post.muallif, havola: post.havola, matn: post.matn }, tahlil, matn, fayllar: yuboriladi, papka, yaratildi: Date.now() });
       await bot.api.deleteMessage(chatId, holat.message_id).catch(() => {});
-      await savolYubor(chatId, id, { tahlilXatosi, kattalar });
+      await natijaYubor(chatId, id, { tahlilXatosi, kattalar, toliq: egasi.toliq });
       // Postdagi GitHub repolar — alohida navbatda tekshiriladi (keyingi postni kutdirmaydi)
       const repolar = githubHavolalar([...(tahlil.repolar || []), post.matn || ''].join(' '));
       repolarniNavbatga(chatId, repolar, `Instagram: ${h.havola}`);
@@ -352,6 +353,24 @@ export function botYarat(s, ombor, vositalar = {}) {
     }
   }
 
+  function batafsilSaqla(matn) {
+    const hisobotId = crypto.randomBytes(4).toString('hex');
+    batafsil.set(hisobotId, matn);
+    if (batafsil.size > 100) batafsil.delete(batafsil.keys().next().value);
+    return hisobotId;
+  }
+
+  /** Post tahlilidan keyin egasiga: bir qator + «📖 Batafsil», ixtiyoriy «📤 Kanalga» va «🗑». */
+  async function natijaYubor(chatId, id, { tahlilXatosi = null, kattalar = 0, toliq = '' } = {}) {
+    const ogoh = [];
+    if (tahlilXatosi) ogoh.push(`⚠️ Tahlil bo'lmadi: ${tahlilXatosi}`);
+    if (kattalar) ogoh.push(`⚠️ ${kattalar} ta fayl 50 MB dan katta — yuborib bo'lmadi.`);
+    const kb = new InlineKeyboard();
+    if (toliq) kb.text('📖 Batafsil', `rb:${batafsilSaqla(toliq)}`).row();
+    kb.text('📤 Kanalga', `p:${id}`).text('🗑 Kerak emas', `b:${id}`);
+    await bot.api.sendMessage(chatId, [...ogoh, '👆 Siz uchun tahlil.'].join('\n'), { reply_markup: kb });
+  }
+
   async function savolYubor(chatId, id, { tahlilXatosi = null, kattalar = 0 } = {}) {
     const q = ombor.qoralama(id);
     const ogoh = [];
@@ -372,7 +391,7 @@ export function botYarat(s, ombor, vositalar = {}) {
     await ctx.reply(matn, { parse_mode: 'HTML', link_preview_options: { is_disabled: true } });
   });
 
-  bot.callbackQuery(/^([ktb]):([0-9a-f]+)$/, async (ctx) => {
+  bot.callbackQuery(/^([ktbp]):([0-9a-f]+)$/, async (ctx) => {
     const [, amal, id] = ctx.match;
     const q = ombor.qoralama(id);
     if (!q) {
@@ -385,6 +404,12 @@ export function botYarat(s, ombor, vositalar = {}) {
       if (tahrirKutilmoqda === id) tahrirKutilmoqda = null;
       await ctx.answerCallbackQuery({ text: 'Bekor qilindi' });
       return ctx.editMessageText('❌ Bekor qilindi.');
+    }
+    if (amal === 'p') {
+      // Ixtiyoriy kanal: avval kanalga chiqadigan post ko'rsatiladi, joylash — faqat «✅ Kanalga» bilan
+      await ctx.answerCallbackQuery();
+      await mediaYubor(ctx.api, ctx.chat.id, q.fayllar, q.matn);
+      return savolYubor(ctx.chat.id, id);
     }
     if (amal === 't') {
       tahrirKutilmoqda = id;

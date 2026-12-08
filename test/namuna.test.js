@@ -9,7 +9,7 @@ import {
   xavfsizManzil, ichkiIpmi, xavfsizLookup, faylTuri, namunaYukla, namunalarniTayyorla, sahifaXostimi, NamunaXatosi, MAKS_YONALISH,
 } from '../src/namuna.js';
 import { repoSorovi, repoNatijaniTozala, repoHisoboti, namunalarniTozala } from '../src/repo.js';
-import { EGASI_PROFILI, KANALDA_BOR } from '../src/profil.js';
+import { EGASI_PROFILI, SIZDA_BOR } from '../src/profil.js';
 import { repoKartaSvg, pngYasa, namunaQatori, SIZGA_RANG, PASTKI_CHEGARA, BOYI } from '../src/karta.js';
 import { botYarat, tugmaNomi } from '../src/bot.js';
 import { Ombor } from '../src/ombor.js';
@@ -210,14 +210,14 @@ test('repo: «sizga kerakmi» — qiymat tozalanadi, so\'rov profil va namunalar
     assert.ok(s.includes(k), k);
   }
   const h = repoHisoboti(repoNatijaniTozala({ sizga: 'ehtimol', sizga_sabab: '<b>', oxshashi: ['Remotion'], namunalar: [{ tur: 'gif', url: 'https://a.com/1.gif?a=1&b="2"', izoh: 'demo <x>' }] }, REPO));
-  for (const k of ['Sizga: <b>🤔 ehtimol</b> — &lt;b&gt;', "Kanalda o'xshashi bor: Remotion", '<a href="https://a.com/1.gif?a=1&amp;b=%222%22">demo &lt;x&gt;</a>']) assert.ok(h.includes(k), k);
+  for (const k of ['Sizga: <b>🤔 ehtimol</b> — &lt;b&gt;', "Sizda o'xshashi bor: Remotion", '<a href="https://a.com/1.gif?a=1&amp;b=%222%22">demo &lt;x&gt;</a>']) assert.ok(h.includes(k), k);
   assert.ok(!repoHisoboti(repoNatijaniTozala({}, REPO)).includes('Sizga'));
 });
 
 test('profil: kanaldagi har nom katalogda bor; profil faqat src/ ichida (obrazga tushadi)', () => {
   const katalog = fs.readFileSync(new URL('../docs/KANAL-KATALOG.md', import.meta.url), 'utf8').toLowerCase();
-  for (const nom of KANALDA_BOR) assert.ok(katalog.includes(nom.toLowerCase()), nom);
-  for (const k of ['AI video', 'Claude Code skill', 'prompt', ...KANALDA_BOR]) assert.ok(EGASI_PROFILI.includes(k), k);
+  for (const nom of SIZDA_BOR) assert.ok(katalog.includes(nom.toLowerCase()), nom);
+  for (const k of ['AI video', 'Claude Code skill', 'prompt', ...SIZDA_BOR]) assert.ok(EGASI_PROFILI.includes(k), k);
   const docker = fs.readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8');
   assert.match(docker, /^COPY src \.\/src$/m);
   assert.ok(!/COPY docs/.test(docker), 'katalog obrazga ko\'chirilmaydi');
@@ -232,10 +232,10 @@ test('karta: «Sizga» qatori, o\'xshashi, namuna holati; uzun matn pastki qator
 
   const n = repoNatijaniTozala({ xavf: 'past', arziydimi: 'ha', sizga: 'kerak', sizga_sabab: 'Reels uchun tayyor uslub', oxshashi: ['HyperFrames', 'Remotion'], tekshirilgan_fayllar: ['a'] }, REPO);
   const svg = repoKartaSvg(n, { namuna: { media: 3, xato: 0, tugma: 1 } });
-  for (const k of ['SIZGA: KERAK', SIZGA_RANG.kerak.rang, 'Reels uchun tayyor uslub', "O'xshashi bor: HyperFrames, Remotion", 'NAMUNALAR: 3 TA — PASTDA']) assert.ok(svg.includes(k), k);
+  for (const k of ['SIZGA: KERAK', SIZGA_RANG.kerak.rang, 'Reels uchun tayyor uslub', "Sizda bor: HyperFrames, Remotion", 'NAMUNALAR: 3 TA — PASTDA']) assert.ok(svg.includes(k), k);
   // baholanmagan — jim emas; namuna holati berilmasa — qator yo'q
   const bosh = repoKartaSvg(repoNatijaniTozala({}, REPO));
-  assert.ok(bosh.includes('SIZGA: BAHOLANMADI') && !bosh.includes('NAMUN') && !bosh.includes("O'xshashi"));
+  assert.ok(bosh.includes('SIZGA: BAHOLANMADI') && !bosh.includes('NAMUN') && !bosh.includes('Sizda bor'));
   assert.ok(repoKartaSvg(n, { namuna: { media: 0, xato: 0, tugma: 0 } }).includes('Namuna topilmadi'));
 
   // eng uzun holat: 2 qatorli nom, 2 qatorli xulosa va sabab, o'xshashi, 3 ta 2 qatorli band

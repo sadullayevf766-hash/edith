@@ -236,5 +236,7 @@ test('bot: Instagram postidagi repolar ko\'rib chiqishdan keyin tekshiriladi; ko
   assert.equal(tekshirilgan[0][1], 'Instagram: https://www.instagram.com/p/REPO/');
   assert.ok(yuborilgan.some((y) => /Postda 7 ta repo bor — birinchi 5/.test(y.payload.text || '')));
   const post = yuborilgan.find((y) => y.method === 'sendPhoto');
-  assert.match(post.payload.caption, /#video_animatsiya #github/);
+  // Egasiga — o'zi uchun natija: teglar yo'q (ular faqat ixtiyoriy kanal postida), repo havolasi bor
+  assert.ok(!post.payload.caption.includes('#'), post.payload.caption);
+  assert.match(post.payload.caption, /📦 <a href="https:\/\/github.com\/r\/n0">r\/n0<\/a>/);
 });

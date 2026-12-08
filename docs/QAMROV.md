@@ -15,6 +15,7 @@
 | Deploy (Render, bepul web) | yarim — `Dockerfile`, `render.yaml`, `docs/RENDER.md` (F6, F7) | Faza-1 | start skripti sinovi, `pnpm install --prod` toza papkada; obraz yig'ilmagan (Docker yo'q) | CH-1, CH-9 |
 | Soha va tur (turkum, teglar) | qurilgan | Faza-1 | `test/turkum.test.js` | jonli Instagram postida — CH-10 |
 | Repo kartochkasi (rasm + «Batafsil») | qurilgan | Faza-1 (lokal haqiqiy PNG, jonli Claude matni bilan) | `test/turkum.test.js` (haqiqiy resvg PNG) + mutatsiya 9/9 | Render'da shrift bilan — CH-12 |
+| Egasi uchun tahlil (foydasi, ishlatish, sizga; kanal — ixtiyoriy «📤») | qurilgan | Faza-1 | `test/egasi.test.js`, `test/bot.test.js` + mutatsiya 13/13 | jonli Claude va Telegram — CH-16 |
 | Repo namunalari (rasm/GIF/video → albom, sayt/YouTube → tugma) | qurilgan | Faza-1 (jonli Claude + haqiqiy https yuklash lokal) | `test/namuna.test.js` (soxta fetch, soxta Telegram, DNS mock) + mutatsiya 25/25 | Telegram'da albom jonli ko'rilmagan, Render — CH-14 |
 | «Sizga kerakmi» bahosi va o'xshashi (`src/profil.js`) | qurilgan | Faza-1 (jonli Claude javobi) | `test/namuna.test.js` (profil ↔ katalog, so'rov, kartochka) | profil katalog bilan qo'lda yangilanadi — CH-15 |
 | Repo tekshiruvi (GitHub, xavf va foyda) | qurilgan | Faza-2 (haqiqiy Claude CLI, 2 repo) | `test/turkum.test.js` + mutatsiya 9/9 + jonli skript | bot orqali jonli — CH-10 |

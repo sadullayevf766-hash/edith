@@ -16,4 +16,6 @@
 | CH-13 | Deploy almashinuvida ikki nusxa 409 bilan yiqilib qayta turadi (har deployda ~20 s) — 409 da jarayon o'lmasin, qayta urinsin | F7–F9 · Render jurnali | taklif | ochiq |
 | CH-14 | Repo namunalari Telegram'da jonli ko'rilmagan (albom: kartochka + rasm/video, ostida tugmalar); Render'da yuklash va GIF → MP4 sinalmagan | F10 | egasi bilan jonli; deploy — ruxsat bilan | ochiq |
 | CH-15 | `src/profil.js` (kanalda bor skill'lar ro'yxati) katalogdan qo'lda nusxa — kanalga yangi skill qo'shilsa ro'yxat eskiradi (test faqat «ro'yxatdagi nom katalogda bor»ni tekshiradi) | F10 | katalog yangilanganda; taklif — kanal postlaridan avtomatik | ochiq |
+| CH-16 | F11: post tahlili yangi maydonlar (foydasi, ishlatish, sizga, oxshashi) bilan haqiqiy Claude'da sinalmagan; Telegram'da «Siz uchun tahlil» va «📤 Kanalga» oqimi jonli ko'rilmagan | F11 | egasi bilan jonli | ochiq |
+| CH-17 | Loyiha `CLAUDE.md` F11 ga moslanmagan (dizayn namunasi: post natijasi — egasi uchun qisqa izoh + «📖 Batafsil»; «Kanalga» — ixtiyoriy) | F11 | egasi yoki asosiy sessiya | ochiq |
 | CH-7 | Qamrov 100% va mutatsiya katalogi darvozalar uchun avtomat emas (4 ta qo'lda mutatsiya — ushlandi) | F0 · standart 10-bo'lim | C1 | ochiq |
