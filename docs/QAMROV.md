@@ -9,6 +9,7 @@
 | Claude suhbati | qurilgan · sinalmagan jonli | Faza-1 | soxta `sora` bilan test | CH-4 |
 | Post matni / media guruh | qurilgan | Faza-1 | test (1, 12 fayl, uzun matn) | 50 MB+ — CH-6 |
 | Bot oqimi (egasi, kanal, ✅/✏️/❌) | qurilgan | Faza-2 (reels → ✅ → kanal, egasi) | `test/bot.test.js` + jonli | ✏️, ❌, rasm post — CH-4 |
+| Telegram'ga yuborilgan video (video, dumaloq, GIF, video-hujjat) | qurilgan | Faza-1 | `test/bot.test.js` (soxta getFile va fayl serveri) + mutatsiya 6/6 | jonli — CH-18 |
 | Claude tahlili | qurilgan | Faza-2 (reels, 35 s) | jonli skript + kanal posti | — |
 | Bot ishga tushishi | qurilgan | Faza-2 (Telegram'ga ulandi) | `node src/index.js` | — |
 | Darvozalar | qurilgan | Faza-1 | `test/darvoza.test.js` (haqiqiy git repo, hooklar) | qamrov/mutatsiya — CH-7 |

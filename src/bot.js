@@ -18,6 +18,7 @@ import { Navbat } from './navbat.js';
 import { claudeTokenHolati } from './sozlama.js';
 
 export const YUKLASH_CHEGARASI = 50 * 1024 * 1024; // Bot API orqali yuborish chegarasi
+export const TELEGRAM_OLISH_CHEGARASI = 20 * 1024 * 1024; // Bot API orqali faylni yuklab olish chegarasi (getFile)
 const QORALAMA_YOSHI = 3 * 24 * 3600 * 1000;
 export const REPO_CHEGARASI = 5; // bitta postdan ko'pi bilan shuncha repo tekshiriladi (har biri bir necha daqiqa)
 
@@ -36,6 +37,7 @@ const yordamMatni = () =>
     '💬 <b>Istalgan savol yozing</b> — internetdan izlab, tahlil qilib javob beraman.',
     "🔒 <b>GitHub havolasini yuboring</b> (skill, plagin, dastur) — kodini o'qib, xavfsizmi va foydalanishga arziydimi aytaman. " +
       "Instagram postida repo bo'lsa — buni o'zim qilaman.",
+    '🎬 <b>Videoni o\'zini yuboring</b> (≤ 20 MB, izoh ixtiyoriy) — Instagram posti kabi siz uchun tahlil qilaman.',
     '🖼 <b>Rasm yoki fayl yuboring</b> (izoh bilan) — ichini tahlil qilaman.',
     '',
     '/yangi — yangi suhbat (eski kontekst unutiladi)',
@@ -148,6 +150,7 @@ export function botYarat(s, ombor, vositalar = {}) {
   const repoTekshir = vositalar.repoTekshir || repoAsl;
   const kartaYasa = vositalar.kartaYasa || ((n, o) => pngYasa(repoKartaSvg(n, o)));
   const namunaOlish = vositalar.namunaOlish; // sinovda soxta fetch; yo'q bo'lsa — xavfsiz https (src/namuna.js)
+  const telegramFetch = vositalar.telegramFetch || ((url) => fetch(url)); // Telegram fayl serveri (sinovda soxta)
   const batafsil = new Map(); // hisobotId → to'liq hisobot («📖 Batafsil» tugmasi uchun; qayta ishga tushganda unutiladi)
 
   const bot = new Bot(s.token);
@@ -231,14 +234,18 @@ export function botYarat(s, ombor, vositalar = {}) {
   });
 
   // ---- Instagram postini qayta ishlash ----
-  async function postniIshla(chatId, h) {
-    const holat = await bot.api.sendMessage(chatId, `⏳ Navbatda: ${h.havola}`, { link_preview_options: { is_disabled: true } });
+  // `olish` berilsa (Telegram'ga to'g'ridan yuborilgan video) — Instagram'dan yuklash o'rniga shu ishlatiladi
+  async function postniIshla(chatId, h, olish = null) {
+    const nom = h.havola || h.nom;
+    const holat = await bot.api.sendMessage(chatId, `⏳ Navbatda: ${nom}`, { link_preview_options: { is_disabled: true } });
     const yangila = (m) => bot.api.editMessageText(chatId, holat.message_id, m, { link_preview_options: { is_disabled: true } }).catch(() => {});
     const id = crypto.randomBytes(4).toString('hex');
     const papka = path.join(ishDir, id);
     try {
-      await yangila(`📥 Yuklanmoqda: ${h.havola}`);
-      const post = await yukla(h.havola, { python: s.python, cookies: s.cookies, papka: path.join(papka, 'media'), vaqt: s.yuklashVaqt });
+      await yangila(`📥 Yuklanmoqda: ${nom}`);
+      const post = olish
+        ? await olish(path.join(papka, 'media'))
+        : await yukla(h.havola, { python: s.python, cookies: s.cookies, papka: path.join(papka, 'media'), vaqt: s.yuklashVaqt });
 
       const videolar = post.fayllar.filter((f) => f.tur === 'video');
       if (videolar.length) {
@@ -278,10 +285,10 @@ export function botYarat(s, ombor, vositalar = {}) {
       await natijaYubor(chatId, id, { tahlilXatosi, kattalar, toliq: egasi.toliq });
       // Postdagi GitHub repolar — alohida navbatda tekshiriladi (keyingi postni kutdirmaydi)
       const repolar = githubHavolalar([...(tahlil.repolar || []), post.matn || ''].join(' '));
-      repolarniNavbatga(chatId, repolar, `Instagram: ${h.havola}`);
+      repolarniNavbatga(chatId, repolar, h.havola ? `Instagram: ${h.havola}` : `Telegram: ${nom}`);
     } catch (e) {
-      console.error(`[post] ${h.havola}:`, e.message, e.tafsilot ? `\n${String(e.tafsilot).slice(0, 1500)}` : '');
-      await yangila(`❌ ${h.havola}\n${e.message}`);
+      console.error(`[post] ${nom}:`, e.message, e.tafsilot ? `\n${String(e.tafsilot).slice(0, 1500)}` : '');
+      await yangila(`❌ ${nom}\n${e.message}`);
       papkaniOchir(papka);
     }
   }
@@ -474,14 +481,20 @@ export function botYarat(s, ombor, vositalar = {}) {
     }
   }
 
-  async function faylniSaqla(ctx, fileId, nom) {
-    const f = await ctx.api.getFile(fileId);
-    const javob = await fetch(`https://api.telegram.org/file/bot${s.token}/${f.file_path}`);
+  /** Telegram fayl serveridan yuklab, `papka` ga saqlaydi va to'liq yo'lini qaytaradi (Bot API: ≤ 20 MB). */
+  async function telegramdanYukla(fileId, papka, nom) {
+    const f = await bot.api.getFile(fileId);
+    const javob = await telegramFetch(`https://api.telegram.org/file/bot${s.token}/${f.file_path}`);
     if (!javob.ok) throw new Error(`Faylni olib bo'lmadi (${javob.status})`);
-    const xavfsizNom = `${Date.now()}_${(nom || path.basename(f.file_path)).replace(/[^\w.\-]+/g, '_')}`;
-    const yol = path.join(suhbatDir, 'fayllar', xavfsizNom);
+    fs.mkdirSync(papka, { recursive: true });
+    const yol = path.join(papka, `${Date.now()}_${(nom || path.basename(f.file_path)).replace(/[^\w.\-]+/g, '_')}`);
     fs.writeFileSync(yol, Buffer.from(await javob.arrayBuffer()));
-    return `fayllar/${xavfsizNom}`;
+    return yol;
+  }
+
+  async function faylniSaqla(ctx, fileId, nom) {
+    const yol = await telegramdanYukla(fileId, path.join(suhbatDir, 'fayllar'), nom);
+    return `fayllar/${path.basename(yol)}`;
   }
 
   // Kanaldan forward qilingan istalgan post — kanalni ulaydi (boshqa ishlovchilardan oldin)
@@ -490,6 +503,23 @@ export function botYarat(s, ombor, vositalar = {}) {
     if (o?.type !== 'channel') return keyingi();
     ombor.kanalId = o.chat.id;
     return ctx.reply(`📢 Kanal eslab qolindi: <b>${html(o.chat.title)}</b>. Tekshirish — /kanal`, { parse_mode: 'HTML' });
+  });
+
+  // To'g'ridan yuborilgan video (oddiy, dumaloq, GIF yoki video-fayl) — Instagram posti kabi egasi uchun tahlil qilinadi
+  bot.on(['message:video', 'message:video_note', 'message:animation', 'message:document'], async (ctx, keyingi) => {
+    const m = ctx.message;
+    const v = m.video || m.video_note || m.animation || (m.document?.mime_type?.startsWith('video/') ? m.document : null);
+    if (!v) return keyingi();
+    if (v.file_size && v.file_size > TELEGRAM_OLISH_CHEGARASI) {
+      return ctx.reply('❌ Video 20 MB dan katta — Telegram bot uni yuklab ololmaydi. Kichikroq qilib yoki Instagram havolasini yuboring.');
+    }
+    const h = { havola: null, nom: `🎬 ${v.file_name || (m.video_note ? 'dumaloq video' : 'video')}` };
+    postNavbat.qosh(() =>
+      postniIshla(ctx.chat.id, h, async (papka) => {
+        const yol = await telegramdanYukla(v.file_id, papka, v.file_name || 'video.mp4');
+        return { muallif: null, havola: null, matn: m.caption || '', fayllar: [{ yol, tur: 'video', hajm: fs.statSync(yol).size }] };
+      }),
+    );
   });
 
   bot.on(['message:photo', 'message:document'], async (ctx) => {

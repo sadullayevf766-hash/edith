@@ -77,6 +77,7 @@ function botTayyorla({ egasiId = 7, vositalar = {} } = {}) {
   bot.api.config.use(async (_prev, method, payload) => {
     yuborilgan.push({ method, payload });
     if (method === 'sendMediaGroup') return { ok: true, result: payload.media.map((m, i) => ({ message_id: 100 + i, chat: { id: payload.chat_id }, photo: [{ file_id: 'f' + i }] })) };
+    if (method === 'getFile') return { ok: true, result: { file_id: payload.file_id, file_path: 'videos/' + payload.file_id + '.mp4' } };
     if (method === 'sendPhoto') return { ok: true, result: { message_id: 50, chat: { id: payload.chat_id, username: 'kanal' }, photo: [{ file_id: 'F' }] } };
     return { ok: true, result: { message_id: 1, chat: { id: payload.chat_id } } };
   });
@@ -276,4 +277,56 @@ test('bot: profil havolasi — tushuntirish beriladi, suhbatga ketmaydi', async 
   await kut();
   assert.equal(chaqirildi, false);
   assert.match(yuborilgan[0].payload.text, /profil havolasi/);
+});
+
+test('bot: to\'g\'ridan yuborilgan video — Telegram\'dan yuklanadi va Instagram posti kabi egasi uchun tahlil qilinadi', async () => {
+  const olingan = [];
+  const telegramFetch = async (url) => (olingan.push(url), { ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode('mp4').buffer });
+  let yuklaChaqirildi = 0;
+  const yukla = async () => (yuklaChaqirildi++, { fayllar: [] });
+  const tahlilda = [];
+  const tahlilQil = async (post, rasmlar, videoBor) => (tahlilda.push({ post, rasmlar, videoBor }), { sarlavha: 'Video S', xulosa: 'X', muhim: [], teglar: [], eslatma: '' });
+  const kadrlarAjrat = async (yol) => [yol + '.k1.jpg', yol + '.k2.jpg'];
+  const videoTayyorla = async (yol) => ({ yol, eni: 720, boyi: 1280, davom: 9, muqova: null, hajm: 3 });
+  const { bot, ombor, yuborilgan } = botTayyorla({ vositalar: { yukla, tahlilQil, kadrlarAjrat, videoTayyorla, telegramFetch } });
+
+  await bot.handleUpdate(matnli(7, undefined, { video: { file_id: 'VID1', file_unique_id: 'u', width: 1, height: 1, duration: 9, file_size: 3 }, caption: 'bu skill' }));
+  await kutShart(() => Object.keys(ombor.d.qoralamalar).length === 1 && yuborilgan.some((y) => y.method === 'sendVideo'));
+  assert.equal(yuklaChaqirildi, 0, 'Instagram yuklovchisi chaqirilmasligi kerak');
+  assert.deepEqual(olingan, ['https://api.telegram.org/file/bot1:x/videos/VID1.mp4']);
+  const t = tahlilda[0];
+  assert.equal(t.videoBor, true);
+  assert.equal(t.post.havola, null);
+  assert.equal(t.post.matn, 'bu skill');
+  assert.equal(t.rasmlar.length, 2);
+  assert.ok(fs.existsSync(t.post.fayllar[0].yol), 'video diskka saqlanmadi');
+  const v = yuborilgan.find((y) => y.method === 'sendVideo');
+  assert.match(v.payload.caption, /Video S/);
+  assert.equal(Object.values(ombor.d.qoralamalar)[0].havola, null);
+});
+
+test('bot: video 20 MB dan katta — rad etiladi; dumaloq va hujjat-video ham olinadi; oddiy hujjat suhbatga ketadi', async () => {
+  const olingan = [];
+  const telegramFetch = async (url) => (olingan.push(url), { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(2) });
+  const tahlilQil = async () => ({ sarlavha: 'S', xulosa: 'X', muhim: [], teglar: [], eslatma: '' });
+  const kadrlarAjrat = async () => [];
+  const videoTayyorla = async (yol) => ({ yol, eni: 1, boyi: 1, davom: 1, muqova: null, hajm: 2 });
+  let suhbatSorovi = null;
+  const sora = async (o) => ((suhbatSorovi = o.sorov), { matn: 'javob', sessiya: 's' });
+  const { bot, ombor, yuborilgan } = botTayyorla({ vositalar: { tahlilQil, kadrlarAjrat, videoTayyorla, telegramFetch, sora } });
+
+  await bot.handleUpdate(matnli(7, undefined, { video: { file_id: 'KATTA', file_unique_id: 'u', width: 1, height: 1, duration: 1, file_size: 21 * 1024 * 1024 } }));
+  assert.ok(yuborilgan.some((y) => /20 MB dan katta/.test(y.payload.text || '')));
+  assert.equal(olingan.length, 0);
+
+  await bot.handleUpdate(matnli(7, undefined, { video_note: { file_id: 'DUM', file_unique_id: 'u', length: 1, duration: 1 } }));
+  await bot.handleUpdate(matnli(7, undefined, { document: { file_id: 'HUJ', file_unique_id: 'u', file_name: 'klip.mov', mime_type: 'video/quicktime' } }));
+  await kutShart(() => Object.keys(ombor.d.qoralamalar).length === 2);
+  assert.ok(olingan.some((u) => u.includes('DUM')) && olingan.some((u) => u.includes('HUJ')));
+
+  await bot.handleUpdate(matnli(7, undefined, { document: { file_id: 'PDF', file_unique_id: 'u', file_name: 'a.pdf', mime_type: 'application/pdf' }, caption: 'oqi' }));
+  await kutShart(() => suhbatSorovi !== null);
+  assert.match(suhbatSorovi, /oqi/);
+  assert.match(suhbatSorovi, /fayllar\/\d+_a\.pdf/);
+  assert.equal(Object.keys(ombor.d.qoralamalar).length, 2);
 });

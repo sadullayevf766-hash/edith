@@ -3,8 +3,18 @@
 > GitHub repo xavfsizlik tekshiruvi (Faza-1 bot oqimi; repo tekshiruvi jonli CLI bilan o'tdi). Kanal katalogi — `docs/KANAL-KATALOG.md`.
 > F10: repo kartochkasiga namunalar (rasm/GIF/video albomi) va «Sizga kerakmi» bahosi.
 > F11: Edith egasining o'zi uchun tahlil qiladi (foydasi, qanday ishlatiladi, sizga kerakmi); kanal — ixtiyoriy tugma.
+> F12: videoni o'zini (Telegram'ga to'g'ridan) yuborsa ham shu tahlil.
 
-## Topshiriq F11 (yangi sessiya uchun)
+## Topshiriq F12
+- **Egasi (qaror 13):** «videoni o'zini yuborsam uni ham tahlil qila oladigan qil».
+- **Qilindi:** `src/bot.js` — video, dumaloq video, GIF va `video/*` hujjat Telegram'dan yuklanadi (≤ 20 MB, Bot API `getFile`
+  chegarasi; kattasi — rad, sababi aytiladi) va Instagram posti bilan bir xil yo'ldan o'tadi: H.264 → kadrlar → egasi uchun tahlil →
+  «📖 Batafsil · 📤 Kanalga · 🗑». Izoh (caption) — post matni o'rnida. Boshqa hujjatlar — avvalgidek suhbatga.
+  `src/tahlil.js` — havolasiz so'rov: «to'g'ridan yuborgan video», manbani videodan aniqlashga urinadi.
+- **Tekshiruv:** `test/bot.test.js` +2, `test/egasi.test.js` +1 (soxta Telegram, soxta fayl serveri); mutatsiya 6/6.
+- **SINALMAGAN:** haqiqiy Telegram'da video yuborish (CH-18); ovoz tahlil qilinmaydi — faqat kadrlar va izoh (CH-5).
+
+## Topshiriq F11 (tarix)
 - **Egasi (qaror 12):** «kanalga yuklash uchun emas — o'zim foydalanishim uchun deb tushunsin».
 - **Qilindi:** `src/tahlil.js` — tizim va so'rov egasining o'zi uchun: `foydasi`, `ishlatish` (≤ 3 qadam), `sizga` + sabab,
   `oxshashi` (profil `src/profil.js` → `SIZDA_BOR`, «siz oldin topib saqlagan»). `src/post.js` → `egasiMatni`: qisqa izoh
@@ -104,6 +114,7 @@
 7. 2026-12-07 — egasi: «GitHub repo ochib, push qil. Deploy ham qil» → private repo, bitta push va bitta deploy.
 12. 2026-12-08 — egasi: «Bu kanalga yuklash uchun emas… o'zim foydalanishim uchun deb tushunishi kerak»
    → F11: tahlil va natija egasining o'zi uchun; kanal — ixtiyoriy «📤 Kanalga» (ko'rib chiqish + ✅ bilan).
+13. 2026-12-08 — egasi: «videoni o'zini yuborsam uni ham tahlil qila oladigan qil» → F12: Telegram video ≤ 20 MB → shu tahlil.
 11. 2026-12-08 — egasi: «nimalar qilishidan namunalarini topib ko'rsatsin; ba'zan u menga kerak bo'lmasligi mumkin»
    → F10: repo namunalari albomi va «Sizga: kerak / ehtimol / shart emas» + kanaldagi o'xshashi.
 10. 2026-12-08 — egasi: «ko'p yozib yuborayapti, ko'p o'qish yoqmaydi — video, slayd yoki animatsiya qilib tez va oson ko'rinsin»

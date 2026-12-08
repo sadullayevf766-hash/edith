@@ -41,3 +41,13 @@ test('egasi matni: qisqa izoh — nima, sizgami, foydasi, havolalar; batafsil �
   // kanal posti avvalgidek teglar bilan (ixtiyoriy «📤 Kanalga» uchun)
   assert.match(postMatni({}, t), /#video_animatsiya #claude_skill #tag$/);
 });
+
+test('tahlil: havolasiz (Telegram\'ga to\'g\'ridan yuborilgan) video — so\'rov buni aytadi, «undefined» yo\'q', () => {
+  const s = tahlilSorovi({ muallif: null, matn: 'izoh', havola: null }, ['k1.jpg'], true);
+  assert.match(s, /to'g'ridan yuborgan videoni/);
+  assert.match(s, /Havola: yo'q/);
+  assert.doesNotMatch(s, /undefined|null|Instagram postini/);
+  const i = tahlilSorovi({ muallif: 'a', matn: 'm', havola: 'https://instagram.com/p/X/' }, [], false);
+  assert.match(i, /Instagram postini tahlil qil/);
+  assert.match(i, /Havola: https:\/\/instagram\.com\/p\/X\//);
+});

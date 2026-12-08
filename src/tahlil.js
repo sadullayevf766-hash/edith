@@ -18,9 +18,9 @@ export const TAHLIL_TIZIMI =
 export function tahlilSorovi({ muallif, matn, havola, joy }, rasmlar, videoBor) {
   const fayllar = rasmlar.map((r) => `- ${r}`).join('\n') || '- (rasm yo\'q)';
   return [
-    'Instagram postini tahlil qil.',
+    havola ? 'Instagram postini tahlil qil.' : 'Egang senga Telegram\'da to\'g\'ridan yuborgan videoni tahlil qil (havola yo\'q).',
     '',
-    `Havola: ${havola}`,
+    havola ? `Havola: ${havola}` : 'Havola: yo\'q — manbani videodagi yozuv, logotip yoki nomlardan aniqlashga urin',
     `Muallif: ${muallif ? '@' + muallif : 'noma\'lum'}`,
     joy ? `Joy: ${joy}` : null,
     'Post matni (caption):',
