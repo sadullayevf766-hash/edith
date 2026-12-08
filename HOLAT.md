@@ -1,8 +1,17 @@
 # Holat
-> **2026-12-07 kech** · Edith ishlaydi: havola → yuklash → video → Claude tahlili → ✅ → kanal (egasi tasdiqladi, reels kanalga chiqdi).
-> F7: Render bepul sinovga tayyor (Faza-1) — push, blueprint, egasi sirlarni kiritadi (CH-1). Varaqa — `CLAUDE.md`.
+> **2026-12-08** · Edith ishlaydi lokal va Render'da. F8: har postga soha/tur tegi, «Comment LINK» o'rniga haqiqiy havolalar,
+> GitHub repo xavfsizlik tekshiruvi (Faza-1 bot oqimi; repo tekshiruvi jonli CLI bilan o'tdi). Kanal katalogi — `docs/KANAL-KATALOG.md`.
 
-## Topshiriq (yangi sessiya uchun)
+## Topshiriq F8 (yangi sessiya uchun — sessiya konteksti 200k dan oshdi)
+- **Qilindi:** `src/turkum.js` (9 soha, 9 tur), `src/repo.js` (repo havolalari, so'rov, tozalash, hisobot, tekshiruv —
+  faqat WebFetch/WebSearch), `src/claude.js` (`vositalar` — chaqiruvga xos ruxsat), tahlil → `soha, tur, repolar, havolalar,
+  prompt`, post → teglar boshida soha/tur, 📦 repo va 🌐 havolalar, prompt yig'iladigan blokda; bot → postdan keyin repolar
+  alohida navbatda (≤ 5), GitHub havolasi yuborilsa — darhol tekshiruv. Kanal (299 post) bot orqali o'qildi, katalog yozildi.
+- **To'xtadi:** bot orqali jonli sinov qilinmagan (CH-10); eski postlarga teg va takrorlarni o'chirish — egasi qarori (CH-11).
+- **Keyingi qadam:** egasi botni qayta ishga tushiradi (lokal yoki push → Render) → repo bor karusel havolasi → hisobot.
+- **Ochiq xavf:** repo tekshiruvi har repo ~1 daqiqa Claude limiti sarflaydi; tahlil bosqichida `Read` hali ochiq (XAVFSIZLIK).
+
+## Topshiriq F7 (tarix)
 - **Qilindi:** F0–F5 — bot, darvozalar, Instagram yuklash, VP9 → H.264, Claude CLI tahlili, kanalga post (egasi). F6 — `Dockerfile`,
   `.dockerignore`, `deploy/render-start.sh`, `docs/RENDER.md`. F7 — bepul web service: `src/salomatlik.js` (`/health` + o'z
   manziliga 10 daqiqada ping), `render.yaml` → `type: web`, `plan: free`, disksiz (`KANAL_ID` env).
@@ -16,6 +25,9 @@
 - **Oxirgi commit:** `git log --oneline -1` (F7).
 
 ## Hozir
+- F8 jonli (2026-12-08, haqiqiy Claude CLI, `repoTekshir`): `alchaincyf/huashu-motion` — 139,7 s, 12 fayl o'qildi, xavf «past»,
+  «ehtimol» (faqat macOS'da sinalgan), 5 ta aniq diqqat bandi (grab.js `file://`, server.js `/p/`, sha256 yo'q). Noto'g'ri nom
+  `aichaoxy/huashu-motion` — 43,7 s, «404, o'qilmadi», xavf «noma'lum», asl repo va 0 yulduzli nusxalar haqida ogohlantirdi.
 - Bot (`src/`): Instagram havolasi → gallery-dl bilan yuklash (rasm, video, karusel, reels, story) → videodan kadrlar (ffmpeg) →
   Claude tahlili (o'zbekcha sarlavha, xulosa, muhim bandlar, teglar, ishonch) → egasiga ko'rib chiqish → ✅ kanal / ✏️ matn / ❌ bekor.
 - Erkin suhbat: istalgan matn → Claude (internet qidiruvi bilan), kontekst saqlanadi, `/yangi` — yangidan. Rasm/fayl ham tahlil qilinadi.
@@ -36,6 +48,7 @@
 - Jonli: `node src/index.js` → «Edith ishga tushdi: @EdithResearcherAssistantBot» (Telegram'ga ulandi). Kadr ajratish haqiqiy ffmpeg bilan — 4 kadr.
 
 ## Keyingi
+0. F8 jonli: repo bor Instagram karuseli → teglar, havolalar, repo hisoboti (CH-10); kanaldagi eski postlar — teg/tozalash qarori (CH-11).
 1. Qolgan jonli sinovlar (CH-4): rasm post, karusel kanalga, story, «✏️ Matn» tahriri, oddiy savol-javob, rasm/fayl tahlili.
 2. Bot qayta ishga tushganda muhit tekshiruvi qatorlari chiqishini ko'rish (gallery-dl, ffmpeg, ffprobe).
 3. Render bepul sinov — jonli o'lchov; ishlasa davom, bo'lmasa pullik worker + disk (CH-1, CH-9).
@@ -48,6 +61,8 @@
 5. 2026-12-07 — egasi: botdan faqat egasi foydalanadi → `EGASI_ID` filtri.
 6. 2026-12-07 — egasi: «Yukla Bot loyihasidan olsang bo'ladi» → `D:/yukla bot/cookies.txt` → `cookies/instagram.txt` (nusxa, md5 teng).
 7. 2026-12-07 — egasi: «GitHub repo ochib, push qil. Deploy ham qil» → private repo, bitta push va bitta deploy.
+9. 2026-12-08 — egasi: «yuboradiganimni turiga qarab ishlasin; skill bo'lsa reposini tekshirib, xavfsizligi va foydalanishga
+   arziydimi aytsin; kanaldagi hamma narsani soha va turga bo'l» → F8 (turkum, repo tekshiruvi, katalog).
 8. 2026-12-07 — egasi: «Render sinab ko'raylik. Agar bepul holatda ham ishlasa shunda davom etamiz» → bepul web service (F7).
 
 ## Ochiq savollar (egasiga)

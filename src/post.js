@@ -1,4 +1,5 @@
 // Kanal posti matnini tuzish (Telegram HTML formati).
+import { SOHALAR, TURLAR } from './turkum.js';
 
 export const IZOH_CHEGARASI = 1024; // Telegram media izohi chegarasi
 export const XABAR_CHEGARASI = 4096;
@@ -19,14 +20,24 @@ export function postMatni(post, t) {
   if (t.sarlavha) qismlar.push(`<b>${html(t.sarlavha)}</b>`);
   if (t.xulosa) qismlar.push(html(t.xulosa));
   if (t.muhim?.length) qismlar.push(t.muhim.map((m) => `• ${html(m)}`).join('\n'));
+  if (t.prompt) qismlar.push(`📝 Prompt:\n<blockquote expandable>${html(t.prompt)}</blockquote>`);
   if (t.eslatma) qismlar.push(`⚠️ <i>${html(t.eslatma)}</i>`);
+  // «Comment LINK» o'rniga — topilgan haqiqiy havolalar
+  const havolalar = [
+    ...(t.repolar || []).map((u) => `📦 <a href="${html(u)}">${html(u.replace(/^https:\/\/github\.com\//, ''))}</a>`),
+    ...(t.havolalar || []).map((h) => `🌐 <a href="${html(h.url)}">${html(h.nom)}</a>`),
+  ];
+  if (havolalar.length) qismlar.push(havolalar.join('\n'));
   const manba = [];
   if (post.muallif) {
     manba.push(`👤 <a href="https://www.instagram.com/${encodeURIComponent(post.muallif)}/">@${html(post.muallif)}</a>`);
   }
   if (post.havola) manba.push(`🔗 <a href="${html(post.havola)}">Manba</a>`);
   if (manba.length) qismlar.push(manba.join(' · '));
-  if (t.teglar?.length) qismlar.push(t.teglar.map((x) => '#' + html(x)).join(' '));
+  // Birinchi ikki teg — soha va tur (kanalda shu teg bo'yicha qidirib, bo'lim sifatida ko'rish mumkin)
+  const turkum = (royxat, k) => (k && k !== 'boshqa' ? royxat[k]?.teg : null); // «boshqa» teg qilinmaydi
+  const teglar = [...new Set([turkum(SOHALAR, t.soha), turkum(TURLAR, t.tur), ...(t.teglar || [])].filter(Boolean))];
+  if (teglar.length) qismlar.push(teglar.map((x) => '#' + html(x)).join(' '));
   return qismlar.join('\n\n');
 }
 

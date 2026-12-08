@@ -10,12 +10,14 @@ import { kadrlarAjrat as kadrlarAsl } from './kadr.js';
 import { videoTayyorla as videoAsl } from './video.js';
 import { tahlilQil as tahlilAsl, tahlilniTozala } from './tahlil.js';
 import { sora as soraAsl } from './claude.js';
+import { githubHavolalar, repoTekshir as repoAsl, repoHisoboti } from './repo.js';
 import { postMatni, izohniBol, matnniBol, guruhla, html } from './post.js';
 import { Navbat } from './navbat.js';
 import { claudeTokenHolati } from './sozlama.js';
 
 export const YUKLASH_CHEGARASI = 50 * 1024 * 1024; // Bot API orqali yuborish chegarasi
 const QORALAMA_YOSHI = 3 * 24 * 3600 * 1000;
+export const REPO_CHEGARASI = 5; // bitta postdan ko'pi bilan shuncha repo tekshiriladi (har biri bir necha daqiqa)
 
 export const SUHBAT_TIZIMI =
   'Sen Edith — egangning shaxsiy tadqiqotchi yordamchisisan. Erkin fikrlaysan: savolni chuqur tushun, ' +
@@ -30,6 +32,8 @@ const yordamMatni = () =>
     '📥 <b>Instagram havolasini yuboring</b> (post, karusel, reels, story) — yuklab olaman, tahlil qilaman, ' +
       'ko\'rib chiqishingiz uchun ko\'rsataman, «✅» bossangiz kanalga joylayman.',
     '💬 <b>Istalgan savol yozing</b> — internetdan izlab, tahlil qilib javob beraman.',
+    "🔒 <b>GitHub havolasini yuboring</b> (skill, plagin, dastur) — kodini o'qib, xavfsizmi va foydalanishga arziydimi aytaman. " +
+      "Instagram postida repo bo'lsa — buni o'zim qilaman.",
     '🖼 <b>Rasm yoki fayl yuboring</b> (izoh bilan) — ichini tahlil qilaman.',
     '',
     '/yangi — yangi suhbat (eski kontekst unutiladi)',
@@ -115,13 +119,17 @@ export function botYarat(s, ombor, vositalar = {}) {
   const tahlilQil = vositalar.tahlilQil || tahlilAsl;
   const sora = vositalar.sora || soraAsl;
   const videoTayyorla = vositalar.videoTayyorla || videoAsl;
+  const repoTekshir = vositalar.repoTekshir || repoAsl;
 
   const bot = new Bot(s.token);
   const postNavbat = new Navbat();
   const suhbatNavbat = new Navbat();
+  const repoNavbat = new Navbat();
   const ishDir = path.join(s.dataDir, 'ish');
   const suhbatDir = path.join(s.dataDir, 'suhbat');
   fs.mkdirSync(path.join(suhbatDir, 'fayllar'), { recursive: true });
+  const repoDir = path.join(s.dataDir, 'repo'); // bo'sh papka — repo tekshiruvida Claude'ning ish joyi
+  fs.mkdirSync(repoDir, { recursive: true });
   let tahrirKutilmoqda = null; // qoralama id
 
   const kanal = () => ombor.kanalId || s.kanalId;
@@ -183,6 +191,7 @@ export function botYarat(s, ombor, vositalar = {}) {
       [
         `📥 Post navbatida: ${postNavbat.kutmoqda}`,
         `💬 Suhbat navbatida: ${suhbatNavbat.kutmoqda}`,
+        `🔒 Repo tekshiruvi navbatida: ${repoNavbat.kutmoqda}`,
         `📝 Ko'rib chiqilmagan qoralamalar: ${q}`,
         `📢 Kanal: ${kanal() ? 'ulangan' : 'ulanmagan'}`,
         `🍪 Instagram cookie: ${s.cookies && fs.existsSync(s.cookies) ? 'bor' : 'yo\'q'}`,
@@ -237,10 +246,33 @@ export function botYarat(s, ombor, vositalar = {}) {
       ombor.qoralamaQosh({ id, havola: h.havola, post: { muallif: post.muallif, havola: post.havola, matn: post.matn }, tahlil, matn, fayllar: yuboriladi, papka, yaratildi: Date.now() });
       await bot.api.deleteMessage(chatId, holat.message_id).catch(() => {});
       await savolYubor(chatId, id, { tahlilXatosi, kattalar });
+      // Postdagi GitHub repolar — alohida navbatda tekshiriladi (keyingi postni kutdirmaydi)
+      const repolar = githubHavolalar([...(tahlil.repolar || []), post.matn || ''].join(' '));
+      repolarniNavbatga(chatId, repolar, `Instagram: ${h.havola}`);
     } catch (e) {
       console.error(`[post] ${h.havola}:`, e.message, e.tafsilot ? `\n${String(e.tafsilot).slice(0, 1500)}` : '');
       await yangila(`❌ ${h.havola}\n${e.message}`);
       papkaniOchir(papka);
+    }
+  }
+
+  function repolarniNavbatga(chatId, repolar, kontekst) {
+    const tanlangan = repolar.slice(0, REPO_CHEGARASI);
+    if (repolar.length > tanlangan.length) {
+      bot.api.sendMessage(chatId, `ℹ️ Postda ${repolar.length} ta repo bor — birinchi ${tanlangan.length} tasi tekshiriladi. Qolganini havolasini yuborib tekshirtirishingiz mumkin.`).catch(() => {});
+    }
+    for (const r of tanlangan) repoNavbat.qosh(() => reponiIshla(chatId, r, kontekst));
+  }
+
+  async function reponiIshla(chatId, repo, kontekst) {
+    const holat = await bot.api.sendMessage(chatId, `🔒 Repo tekshirilmoqda: ${repo.toliq}…`, { link_preview_options: { is_disabled: true } });
+    try {
+      const n = await repoTekshir(repo, { claude: s.claude, model: s.claudeModel, vaqt: s.claudeVaqt, ishPapka: repoDir, kontekst });
+      await bot.api.editMessageText(chatId, holat.message_id, repoHisoboti(n), { parse_mode: 'HTML', link_preview_options: { is_disabled: true } });
+    } catch (e) {
+      // Bitta repo xatosi qolganlarini to'xtatmaydi
+      console.error(`[repo] ${repo.toliq}:`, e.message, e.tafsilot ? String(e.tafsilot).slice(0, 800) : '');
+      await bot.api.editMessageText(chatId, holat.message_id, `❌ ${repo.toliq} tekshirilmadi: ${e.message}`).catch(() => {});
     }
   }
 
@@ -375,6 +407,8 @@ export function botYarat(s, ombor, vositalar = {}) {
       for (const h of havolalar) postNavbat.qosh(() => postniIshla(ctx.chat.id, h));
       return;
     }
+    const repolar = githubHavolalar(m.text);
+    if (repolar.length) return repolarniNavbatga(ctx.chat.id, repolar, m.text);
     if (havolalarniTop(m.text).length) {
       return ctx.reply('Bu Instagram profil havolasi shekilli. Menga aniq post, reels yoki story havolasini yuboring.');
     }

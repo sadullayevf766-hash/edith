@@ -14,7 +14,13 @@ export class ClaudeXatosi extends Error {
 export const RUXSAT_ETILGAN = ['Read', 'Glob', 'Grep', 'WebSearch', 'WebFetch'];
 export const TAQIQLANGAN = ['Bash', 'PowerShell', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'Agent', 'Task'];
 
-export function argumentlar({ sorov, sessiya, model, maksQadam = 30, tizim }) {
+/**
+ * `vositalar` — shu chaqiruv uchun ruxsat (faqat RUXSAT_ETILGAN ichidan; qolganlari ham yopiladi).
+ * Masalan repo tekshiruvida lokal fayl o'qish yopiq: ['WebFetch', 'WebSearch'].
+ */
+export function argumentlar({ sorov, sessiya, model, maksQadam = 30, tizim, vositalar = RUXSAT_ETILGAN }) {
+  const ruxsat = RUXSAT_ETILGAN.filter((v) => vositalar.includes(v));
+  const yopiq = [...TAQIQLANGAN, ...RUXSAT_ETILGAN.filter((v) => !ruxsat.includes(v))];
   const a = [
     '-p',
     sorov,
@@ -23,9 +29,9 @@ export function argumentlar({ sorov, sessiya, model, maksQadam = 30, tizim }) {
     '--max-turns',
     String(maksQadam),
     '--allowedTools',
-    RUXSAT_ETILGAN.join(','),
+    ruxsat.join(','),
     '--disallowedTools',
-    TAQIQLANGAN.join(','),
+    yopiq.join(','),
   ];
   if (tizim) a.push('--append-system-prompt', tizim);
   if (model) a.push('--model', model);
@@ -62,14 +68,14 @@ export function javobniOqi(r) {
 }
 
 /**
- * @param {{claude: string, sorov: string, cwd: string, sessiya?: string|null, model?: string|null, vaqt?: number, tizim?: string, maksQadam?: number, tushir?: Function}} o
+ * @param {{claude: string, sorov: string, cwd: string, sessiya?: string|null, model?: string|null, vaqt?: number, tizim?: string, maksQadam?: number, vositalar?: string[], tushir?: Function}} o
  */
-export async function sora({ claude, sorov, cwd, sessiya = null, model = null, vaqt = 600_000, tizim, maksQadam, tushir = ishgaTushir }) {
+export async function sora({ claude, sorov, cwd, sessiya = null, model = null, vaqt = 600_000, tizim, maksQadam, vositalar, tushir = ishgaTushir }) {
   const env = { ...process.env };
   // Bot ichidan ishga tushganda Claude o'z sozlamalari va hooklari bilan aralashmasin
   delete env.CLAUDECODE;
   delete env.CLAUDE_CODE_ENTRYPOINT;
-  const r = await tushir(claude, argumentlar({ sorov, sessiya, model, tizim, maksQadam }), { cwd, env, vaqt });
+  const r = await tushir(claude, argumentlar({ sorov, sessiya, model, tizim, maksQadam, vositalar }), { cwd, env, vaqt });
   return javobniOqi(r);
 }
 

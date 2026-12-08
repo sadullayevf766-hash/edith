@@ -1,6 +1,8 @@
 # Edith
 
 Shaxsiy tadqiqotchi Telegram bot: Instagram havolasini yuborasiz → yuklab oladi, tahlil qiladi, ko'rsatadi → «✅» bilan kanalga joylaydi. Istalgan savolga internetdan izlab javob beradi.
+Har postga soha va tur tegini qo'yadi (`src/turkum.js`). GitHub havolasi yoki postdagi repolarni kodini o'qib tekshiradi: xavfi va foydalanishga arziydimi.
+Kanaldagi eski postlar katalogi — `docs/KANAL-KATALOG.md`.
 
 ## Ishga tushirish (Windows)
 1. `pnpm install` · `pip install gallery-dl` · ffmpeg (bor).

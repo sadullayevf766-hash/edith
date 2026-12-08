@@ -1,6 +1,8 @@
 // Yuklangan postni Claude yordamida tahlil qilish: qisqa o'zbekcha xulosa, sarlavha, teglar.
 import path from 'node:path';
 import { sora, jsonAjrat } from './claude.js';
+import { SOHALAR, TURLAR, kalitTop, turkumTavsifi } from './turkum.js';
+import { githubHavolalar } from './repo.js';
 
 export const TAHLIL_TIZIMI =
   'Sen Edith — egasining shaxsiy tadqiqotchi yordamchisisan. Egang Instagram\'dan foydali kontentni ' +
@@ -28,6 +30,16 @@ export function tahlilSorovi({ muallif, matn, havola, joy }, rasmlar, videoBor) 
     '',
     'Kerak bo\'lsa (masalan mahsulot, joy, odam, ilmiy da\'vo) WebSearch bilan qisqa tekshir.',
     '',
+    'Avval kontentning SOHA va TURini aniqla, keyin turiga qarab ishla:',
+    turkumTavsifi(),
+    '- skill / repo: rasmlarda yoki matnda ko\'rsatilgan har bir GitHub repo (masalan «github.com/egasi/nom» yoki faqat nomi) —',
+    '  aniq manzilini top (kerak bo\'lsa WebSearch), "repolar" ga yoz. Postda bir nechta repo bo\'lsa — hammasi (ko\'pi bilan 10).',
+    '- vosita: rasmiy sayt havolasi, bepulmi yoki pullik (narxi), nima qiladi.',
+    '- prompt: prompt matni ko\'rinsa — uni aynan ko\'chirib "prompt" ga yoz; qaysi model uchun ekanini ayt.',
+    '- uslub: uslub nomi va uni qanday olish (model, prompt kalit so\'zlari).',
+    '- qollanma: asosiy qadamlarni "muhim" ga yoz.',
+    '- «Comment LINK», «DM qilaman» kabi chaqiriqlar o\'rniga haqiqiy havolani topib "havolalar" ga qo\'y.',
+    '',
     'Javobni FAQAT shu JSON shaklida ber, boshqa hech narsa yozma:',
     '{',
     '  "sarlavha": "3-7 so\'zli qisqa sarlavha",',
@@ -35,7 +47,12 @@ export function tahlilSorovi({ muallif, matn, havola, joy }, rasmlar, videoBor) 
     '  "muhim": ["ko\'pi bilan 4 ta qisqa band: asosiy fakt, maslahat, raqam yoki qadam"],',
     '  "teglar": ["3-6 ta mavzu tegi, lotin harflarida, # belgisiz, bo\'sh joysiz"],',
     '  "ishonch": "past | o\'rta | yuqori — kontentdagi da\'volarga ishonch",',
-    '  "eslatma": "agar da\'vo shubhali yoki reklama bo\'lsa — bir jumla, aks holda bo\'sh satr"',
+    '  "eslatma": "agar da\'vo shubhali yoki reklama bo\'lsa — bir jumla, aks holda bo\'sh satr",',
+    '  "soha": "yuqoridagi soha kaliti",',
+    '  "tur": "yuqoridagi tur kaliti",',
+    '  "repolar": ["https://github.com/egasi/nom — topilgan GitHub repolar, bo\'lmasa bo\'sh ro\'yxat"],',
+    '  "havolalar": [{"nom": "qisqa nom", "url": "https://… — rasmiy sayt yoki manba, ko\'pi bilan 5 ta"}],',
+    '  "prompt": "prompt matni (faqat tur=prompt bo\'lsa va matn ko\'rinsa), aks holda bo\'sh satr"',
     '}',
   ]
     .filter((q) => q !== null)
@@ -66,6 +83,14 @@ export function tahlilniTozala(j, zaxiraMatn = '') {
     teglar,
     ishonch: s(r.ishonch, 20),
     eslatma: s(r.eslatma, 300),
+    soha: kalitTop(SOHALAR, r.soha),
+    tur: kalitTop(TURLAR, r.tur),
+    repolar: githubHavolalar((Array.isArray(r.repolar) ? r.repolar : []).join(' ')).slice(0, 10).map((x) => x.havola),
+    havolalar: (Array.isArray(r.havolalar) ? r.havolalar : [])
+      .filter((h) => h && typeof h.url === 'string' && /^https?:\/\/[^\s<>"]+$/.test(h.url.trim()))
+      .map((h) => ({ nom: s(String(h.nom || ''), 60) || new URL(h.url.trim()).hostname, url: h.url.trim() }))
+      .slice(0, 5),
+    prompt: s(r.prompt, 1500),
   };
 }
 
@@ -81,7 +106,7 @@ export async function tahlilQil(post, rasmlar, videoBor, { claude, model, vaqt, 
     vaqt,
     cwd: ishPapka,
     tizim: TAHLIL_TIZIMI,
-    maksQadam: 25,
+    maksQadam: 40, // repolar va havolalarni izlash uchun qadam ko'proq kerak
     sorov: tahlilSorovi(post, nisbiy, videoBor),
   });
   const j = jsonAjrat(matn);

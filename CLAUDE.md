@@ -15,7 +15,7 @@
 | **Chala ishlar** | `docs/CHALA.md` |
 | **Dizayn namunasi** | interfeys yo'q — bot xabarlari qisqa, emoji + 1 qator, o'zbekcha lotin |
 | **Xavfli amallar** | kanalga post (faqat egasi «✅» bilan) · Render deploy · `git push` · `.env` va cookie fayli |
-| **Xavfsizlik — muhim qismlar** | egasi filtri (`EGASI_ID`) · Claude vositalari (faqat o'qish/qidiruv, Bash/Write yopiq) · fayl yuklash (Telegram → `data/suhbat/fayllar`) · sirlar |
+| **Xavfsizlik — muhim qismlar** | egasi filtri (`EGASI_ID`) · Claude vositalari (faqat o'qish/qidiruv, Bash/Write yopiq; repo tekshiruvida faqat internet) · fayl yuklash (Telegram → `data/suhbat/fayllar`) · sirlar |
 | **Kutubxona auditi** | `pnpm audit --prod --audit-level=high` — chiqishda |
 | **Jonli serverlar** | hozircha yo'q (lokal); Render worker `edith` tayyorlangan, hali yaratilmagan — `docs/RENDER.md`, CH-1 |
 | **Kuzatuv va kim javob beradi** | hozircha konsol jurnali; xatolar egasiga botda xabar bo'lib keladi — egasi o'zi |
@@ -28,6 +28,8 @@
 - **Manbalar:** nima quriladi — egasi suhbati (2026-12-07) va `HOLAT.md` → «Qarorlar». Zid kelsa — egasidan so'raladi.
 - **Claude — faqat CLI orqali, obuna bilan** (`claude -p`, `CLAUDE_CODE_OAUTH_TOKEN`); API kalit ishlatilmaydi (egasi qarori 2).
 - **Claude vositalari:** faqat `Read, Glob, Grep, WebSearch, WebFetch`; `Bash/Write/Edit` doim yopiq (`src/claude.js`, test bor).
+- **Repo tekshiruvi** (`src/repo.js`) — faqat `WebFetch, WebSearch`; `Read/Glob/Grep` ham yopiq (begona kod matni — prompt injection). Kod yuklab olinmaydi va ishga tushirilmaydi; bitta postdan ≤ 5 repo.
+- **Soha va tur** — yagona ro'yxat `src/turkum.js` (tahlil, post teglari, `docs/KANAL-KATALOG.md`); yangi soha/tur faqat shu yerga qo'shiladi.
 - **Kanalga hech narsa tasdiqsiz chiqmaydi** — faqat «✅ Kanalga» tugmasi bilan.
 - **Bitta post xatosi navbatni to'xtatmaydi**; tahlil yiqilsa — asl matn bilan qoralama baribir beriladi.
 - **Instagram** — faqat egasi yuborgan havola yuklanadi (avtomatik kezish yo'q — hisob bloklanadi).
