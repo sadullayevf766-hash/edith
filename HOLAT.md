@@ -7,6 +7,8 @@
   faqat WebFetch/WebSearch), `src/claude.js` (`vositalar` — chaqiruvga xos ruxsat), tahlil → `soha, tur, repolar, havolalar,
   prompt`, post → teglar boshida soha/tur, 📦 repo va 🌐 havolalar, prompt yig'iladigan blokda; bot → postdan keyin repolar
   alohida navbatda (≤ 5), GitHub havolasi yuborilsa — darhol tekshiruv. Kanal (299 post) bot orqali o'qildi, katalog yozildi.
+- **Render (2026-12-08 05:10 UTC):** push `9c26207` (egasi ruxsati), deploy `dep-dcbp24kipgvc73fq4ijg` → live; jurnal:
+  «Edith ishga tushdi», cookie bor, gallery-dl 1.32.22, ffmpeg 5.1.9; 409 faqat almashinuvda eski nusxada (F7 dagidek), keyin yo'q.
 - **To'xtadi:** bot orqali jonli sinov qilinmagan (CH-10); eski postlarga teg va takrorlarni o'chirish — egasi qarori (CH-11).
 - **Keyingi qadam:** egasi botni qayta ishga tushiradi (lokal yoki push → Render) → repo bor karusel havolasi → hisobot.
 - **Ochiq xavf:** repo tekshiruvi har repo ~1 daqiqa Claude limiti sarflaydi; tahlil bosqichida `Read` hali ochiq (XAVFSIZLIK).
